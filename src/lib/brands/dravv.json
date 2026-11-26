@@ -1,0 +1,126 @@
+{
+	"slug": "dravv",
+	"name": "Estúdio DRAVV",
+	"year": "2026",
+	"tagline": {
+		"pt": "Branding, Campanhas & Web Design",
+		"en": "Branding, Campaigns & Web Design"
+	},
+	"summary": {
+		"pt": "Identidade visual direta, contraste alto e foco em construção digital e editorial.",
+		"en": "Direct visual identity, high contrast, and focus on digital and editorial craft."
+	},
+	"accent": "#10B981",
+	"colors": [
+		{
+			"name": { "pt": "Preto Absoluto", "en": "Pure Black" },
+			"role": "primary",
+			"value": "#000000",
+			"rgb": "0, 0, 0",
+			"cmyk": "0, 0, 0, 100",
+			"usage": {
+				"pt": "Fundo principal das interfaces e peças digitais.",
+				"en": "Primary canvas for digital interfaces and layouts."
+			}
+		},
+		{
+			"name": { "pt": "Branco Puro", "en": "Pure White" },
+			"role": "secondary",
+			"value": "#FFFFFF",
+			"rgb": "255, 255, 255",
+			"cmyk": "0, 0, 0, 0",
+			"usage": {
+				"pt": "Tipografia principal, logotipo e contraste direto.",
+				"en": "Primary typography, wordmark, and high-contrast elements."
+			}
+		},
+		{
+			"name": { "pt": "Verde DRAVV", "en": "DRAVV Emerald" },
+			"role": "accent",
+			"value": "#10B981",
+			"rgb": "16, 185, 129",
+			"cmyk": "78, 0, 56, 0",
+			"usage": {
+				"pt": "Destaques ativos, estados de foco e indicadores interativos.",
+				"en": "Active highlights, focus states, and interactive indicators."
+			}
+		},
+		{
+			"name": { "pt": "Grafite Superfície", "en": "Surface Graphite" },
+			"role": "surface",
+			"value": "#0A0A0A",
+			"rgb": "10, 10, 10",
+			"cmyk": "0, 0, 0, 96",
+			"usage": {
+				"pt": "Cards, painéis flutuantes e camadas secundárias.",
+				"en": "Cards, floating panels, and secondary surfaces."
+			}
+		},
+		{
+			"name": { "pt": "Cinza Neutro", "en": "Neutral Gray" },
+			"role": "muted",
+			"value": "#737373",
+			"rgb": "115, 115, 115",
+			"cmyk": "0, 0, 0, 55",
+			"usage": {
+				"pt": "Metadados, legendas e texto de apoio.",
+				"en": "Metadata, captions, and supporting copy."
+			}
+		}
+	],
+	"typography": [
+		{
+			"name": "Space Grotesk",
+			"role": {
+				"pt": "Tipografia Principal · Display & UI",
+				"en": "Primary Typeface · Display & UI"
+			},
+			"classification": "Geométrica Sans-Serif",
+			"fontFamily": "'Space Grotesk', sans-serif",
+			"source": "Google Fonts · 300–700",
+			"weights": [
+				{ "label": "Light", "value": 300 },
+				{ "label": "Regular", "value": 400 },
+				{ "label": "Medium", "value": 500 },
+				{ "label": "SemiBold", "value": 600 },
+				{ "label": "Bold", "value": 700 }
+			],
+			"sample": {
+				"pt": "Design direto, forma precisa e presença digital.",
+				"en": "Direct design, sharp form, and digital presence."
+			}
+		}
+	],
+	"logos": [
+		{
+			"id": "wordmark",
+			"name": { "pt": "Logotipo Principal", "en": "Primary Wordmark" },
+			"description": {
+				"pt": "Versão oficial do logotipo para fundo escuro e aplicações institucionais.",
+				"en": "Official wordmark for dark backgrounds and institutional applications."
+			},
+			"src": "/brand/dravv/dravv-logo.png",
+			"surface": "dark",
+			"clearspace": {
+				"pt": "Margem mínima equivalente à altura da letra D em todos os lados.",
+				"en": "Minimum clearspace equal to the height of the letter D on all sides."
+			},
+			"downloads": [{ "label": "PNG", "href": "/brand/dravv/dravv-logo.png" }]
+		},
+		{
+			"id": "mascot",
+			"name": { "pt": "Mascote · Sapo", "en": "Mascot · Frog" },
+			"description": {
+				"pt": "Elemento gráfico secundário usado em composições de atmosfera e marca.",
+				"en": "Secondary graphic asset used in atmospheric and editorial compositions."
+			},
+			"src": "/brand/dravv/dravv-mascot.png",
+			"surface": "grid",
+			"clearspace": {
+				"pt": "Pode operar com desfoque sutil ou baixa opacidade em planos de fundo.",
+				"en": "Can be used with subtle blur or low opacity in background layers."
+			},
+			"downloads": [{ "label": "PNG", "href": "/brand/dravv/dravv-mascot.png" }]
+		}
+	]
+}

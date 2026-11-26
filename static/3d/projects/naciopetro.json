@@ -1,0 +1,60 @@
+{
+	"id": "naciopetro",
+	"name": "Naciopetro",
+	"subtitle": "Calendário 2027",
+	"eyebrow": "NACIOPETRO · MATERIAL IMPRESSO",
+	"assetBasePath": "/3d/naciopetro/assets",
+	"totalSheets": 13,
+	"months": {
+		"pt": [
+			"Capa",
+			"Janeiro",
+			"Fevereiro",
+			"Março",
+			"Abril",
+			"Maio",
+			"Junho",
+			"Julho",
+			"Agosto",
+			"Setembro",
+			"Outubro",
+			"Novembro",
+			"Dezembro",
+			"Janeiro 2028"
+		],
+		"en": [
+			"Cover",
+			"January",
+			"February",
+			"March",
+			"April",
+			"May",
+			"June",
+			"July",
+			"August",
+			"September",
+			"October",
+			"November",
+			"December",
+			"January 2028"
+		]
+	},
+	"specs": {
+		"pt": {
+			"base": "Horlle H25 · 1279 g/m²",
+			"coating": "Couchê 150 g/m² · lam. fosca",
+			"pages": "Couchê brilho 170 g/m²",
+			"binding": "Wire-O branco"
+		},
+		"en": {
+			"base": "Horlle H25 · 1279 g/m²",
+			"coating": "150 gsm matte lam.",
+			"pages": "170 gsm gloss paper",
+			"binding": "White Wire-O"
+		}
+	},
+	"backCoverLabel": {
+		"pt": "Verso da base",
+		"en": "Stand back"
+	}
+}
