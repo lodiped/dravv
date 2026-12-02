@@ -1,0 +1,64 @@
+{
+	"slug": "astral",
+	"name": "Astral da Ilha",
+	"year": "2026",
+	"tagline": {
+		"pt": "Identidade orgânica, mística e solar",
+		"en": "Organic, mystical, and solar identity"
+	},
+	"summary": {
+		"pt": "Projeto experimental de marca com brasão botânico e tipografia clássica serifada.",
+		"en": "Experimental brand project featuring a botanical crest and classic serif wordmark."
+	},
+	"accent": "#C89D65",
+	"colors": [
+		{
+			"name": { "pt": "Ouro Solar", "en": "Solar Gold" },
+			"role": "accent",
+			"value": "#C89D65",
+			"rgb": "200, 157, 101",
+			"cmyk": "20, 38, 66, 4"
+		},
+		{
+			"name": { "pt": "Areia Marfim", "en": "Ivory Sand" },
+			"role": "secondary",
+			"value": "#CFC9BB",
+			"rgb": "207, 201, 187",
+			"cmyk": "18, 17, 26, 0"
+		},
+		{
+			"name": { "pt": "Obsidiana Ilha", "en": "Island Obsidian" },
+			"role": "primary",
+			"value": "#0D0C0A",
+			"rgb": "13, 12, 10",
+			"cmyk": "70, 65, 68, 88"
+		}
+	],
+	"typography": [
+		{
+			"name": "Space Grotesk",
+			"role": { "pt": "Interface & Apoio", "en": "UI & Support" },
+			"classification": "Geométrica Sans-Serif",
+			"fontFamily": "'Space Grotesk', sans-serif",
+			"weights": [
+				{ "label": "Light", "value": 300 },
+				{ "label": "Regular", "value": 400 },
+				{ "label": "Medium", "value": 500 },
+				{ "label": "Bold", "value": 700 }
+			],
+			"sample": {
+				"pt": "Astral da Ilha · Edição experimental.",
+				"en": "Astral da Ilha · Experimental edition."
+			}
+		}
+	],
+	"logos": [
+		{
+			"id": "astral-full",
+			"name": { "pt": "Brasão & Logotipo", "en": "Crest & Wordmark" },
+			"src": "/brand/astral/logo.svg",
+			"surface": "dark",
+			"downloads": [{ "label": "SVG", "href": "/brand/astral/logo.svg" }]
+		}
+	]
+}

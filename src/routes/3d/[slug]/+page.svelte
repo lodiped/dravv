@@ -4,7 +4,6 @@
 	import { page } from '$app/state';
 	import Header from '$lib/components/Header.svelte';
 	import Footer from '$lib/components/Footer.svelte';
-	import Mouse from '$lib/components/Mouse.svelte';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { checkLang, lang } from '$lib/lang.svelte';
 	import {
@@ -251,8 +250,6 @@
 		};
 	});
 </script>
-
-<Mouse />
 
 <svelte:head>
 	<title>

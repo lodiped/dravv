@@ -1,0 +1,60 @@
+{
+	"slug": "rovaro",
+	"name": "Rovaro",
+	"year": "2026",
+	"tagline": {
+		"pt": "Steak & Burger com identidade acolhedora e autêntica",
+		"en": "Steak & Burger with a warm, authentic identity"
+	},
+	"summary": {
+		"pt": "Identidade visual desenvolvida para a Rovaro Steak & Burger, combinando tons quentes de brasa com proximidade e simplicidade.",
+		"en": "Visual identity created for Rovaro Steak & Burger, pairing warm ember tones with grounded, welcoming simplicity."
+	},
+	"accent": "#E68044",
+	"colors": [
+		{
+			"name": { "pt": "Terracota", "en": "Terracotta" },
+			"role": "primary",
+			"value": "#8A3B34",
+			"pantone": "Pantone 9609 C"
+		},
+		{
+			"name": { "pt": "Laranja Brasa", "en": "Ember Orange" },
+			"role": "accent",
+			"value": "#E68044",
+			"pantone": "Pantone 7577 C"
+		},
+		{
+			"name": { "pt": "Preto Carvão", "en": "Charcoal Black" },
+			"role": "secondary",
+			"value": "#292624",
+			"pantone": "Pantone Black C"
+		},
+		{
+			"name": { "pt": "Creme", "en": "Cream" },
+			"role": "secondary",
+			"value": "#F0E1C9",
+			"pantone": "Pantone 7506 C"
+		},
+		{
+			"name": { "pt": "Caramelo", "en": "Caramel" },
+			"role": "secondary",
+			"value": "#B98153",
+			"pantone": "Pantone 729 C"
+		}
+	],
+	"typography": [],
+	"logos": [
+		{
+			"id": "rovaro-primary",
+			"name": { "pt": "Logotipo Principal", "en": "Primary Wordmark" },
+			"src": "/brand/rovaro/Logo 1.svg",
+			"surface": "dark",
+			"downloads": [{ "label": "SVG", "href": "/brand/rovaro/Logo 1.svg" }]
+		}
+	],
+	"archetypes": [
+		{ "id": "everyman", "percentage": 70 },
+		{ "id": "innocent", "percentage": 30 }
+	]
+}

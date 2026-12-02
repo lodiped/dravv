@@ -8,6 +8,23 @@
 }
 @layer base {
 	html {
-		@apply bg-black font-space text-white lg:cursor-none;
+		@apply bg-[#ebebeb] font-space text-[#111111] lg:cursor-none;
+	}
+}
+
+/* Scroll reveal utility — used by animateOnScroll action.
+   Defined here (not in Tailwind classes) so the classes are
+   never purged regardless of where they appear in JS strings. */
+@layer utilities {
+	.scroll-hidden {
+		opacity: 0;
+		transform: translateY(2rem);
+		transition:
+			opacity 1.1s ease-out,
+			transform 1.1s ease-out;
+	}
+	.scroll-hidden.is-visible {
+		opacity: 1;
+		transform: translateY(0);
 	}
 }

@@ -7,6 +7,7 @@ export interface BrandColor {
 	name: LocalizedText;
 	role: 'primary' | 'secondary' | 'accent' | 'surface' | 'muted' | string;
 	value: string;
+	pantone?: string;
 	rgb?: string;
 	cmyk?: string;
 	usage?: LocalizedText;
@@ -33,14 +34,31 @@ export interface BrandLogo {
 	downloads?: Array<{ label: string; href: string }>;
 }
 
+export interface BrandPattern {
+	id: string;
+	name: LocalizedText;
+	src: string;
+	tile?: boolean;
+	surface?: 'dark' | 'light' | string;
+	backgroundColor?: string;
+}
+
+export type BrandArchetypeEntry = string | { id: string; percentage?: number };
+
 export interface BrandData {
 	slug: string;
 	name: string;
 	year: string;
 	tagline: LocalizedText;
 	summary: LocalizedText;
+	story?: {
+		heading: LocalizedText;
+		text: LocalizedText;
+	};
 	accent: string;
 	colors: BrandColor[];
 	typography: BrandTypeface[];
 	logos: BrandLogo[];
+	patterns?: BrandPattern[];
+	archetypes?: BrandArchetypeEntry[];
 }

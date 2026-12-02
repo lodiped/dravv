@@ -1,0 +1,137 @@
+{
+	"slug": "fistel",
+	"name": "Fistel Fishing Brasil",
+	"year": "2026",
+	"tagline": {
+		"pt": "Equipamentos e cultura de pesca esportiva",
+		"en": "Sport fishing gear & local culture"
+	},
+	"summary": {
+		"pt": "Identidade esportiva e técnica desenvolvida para loja local especializada em artigos de pesca.",
+		"en": "Sporty, technical brand identity created for a local sport fishing gear store."
+	},
+	"story": {
+		"heading": {
+			"pt": "Onde a técnica se torna experiência.",
+			"en": "Where technique becomes experience."
+		},
+		"text": {
+			"pt": "A Fistel nasceu de décadas de vivência dentro da água, de um pescador que aprendeu que o maior diferencial não está no equipamento, mas em quem te orienta a usá-lo. A identidade visual traduz essa convicção: sofisticação técnica a serviço de uma experiência verdadeiramente personalizada.",
+			"en": "Fistel was born from decades spent on the water, by an angler who learned that the real edge isn't the gear itself, but the guidance behind it. The visual identity translates that conviction: technical sophistication in service of a truly personalized experience."
+		}
+	},
+	"accent": "#DC6B2F",
+	"colors": [
+		{
+			"name": { "pt": "Azul", "en": "Navy Blue" },
+			"role": "primary",
+			"value": "#0C2340",
+			"pantone": "Pantone 289 C"
+		},
+		{
+			"name": { "pt": "Ciano", "en": "Cyan" },
+			"role": "primary",
+			"value": "#4698CB",
+			"pantone": "Pantone 7688 C"
+		},
+		{
+			"name": { "pt": "Laranja", "en": "Orange" },
+			"role": "accent",
+			"value": "#DC6B2F",
+			"pantone": "Pantone 7578 C"
+		},
+		{
+			"name": { "pt": "Preto", "en": "Black" },
+			"role": "secondary",
+			"value": "#101820",
+			"pantone": "Pantone Preto 6C"
+		},
+		{
+			"name": { "pt": "Branco", "en": "White" },
+			"role": "secondary",
+			"value": "#EBEBEB",
+			"pantone": "Pantone 663 C"
+		},
+		{
+			"name": { "pt": "Cinza", "en": "Gray" },
+			"role": "secondary",
+			"value": "#98A4AE",
+			"pantone": "Pantone 7543 C"
+		}
+	],
+	"typography": [
+		{
+			"name": "Vipnagorgialla",
+			"role": { "pt": "Títulos", "en": "Headings" },
+			"classification": "Display Techno",
+			"fontFamily": "'Vipnagorgialla', sans-serif",
+			"weights": [
+				{ "label": "Regular", "value": 400 },
+				{ "label": "Bold", "value": 700 }
+			],
+			"sample": {
+				"pt": "Fistel Fishing Brasil · Força na fisgada.",
+				"en": "Fistel Fishing Brasil · Built for the catch."
+			}
+		},
+		{
+			"name": "Zuume Cut",
+			"role": { "pt": "Subtítulos", "en": "Subheadings" },
+			"classification": "Display Condensed",
+			"fontFamily": "'zuume-cut', sans-serif",
+			"weights": [
+				{ "label": "Regular", "value": 400 },
+				{ "label": "Bold", "value": 700 },
+				{ "label": "Black", "value": 900 }
+			],
+			"sample": {
+				"pt": "Equipamentos técnicos para pesca esportiva.",
+				"en": "Technical gear for sport fishing."
+			}
+		},
+		{
+			"name": "DM Sans",
+			"role": { "pt": "Textos", "en": "Body Copy" },
+			"classification": "Geométrica Sans-Serif",
+			"fontFamily": "'dm-sans-18pt', sans-serif",
+			"weights": [
+				{ "label": "Light", "value": 300 },
+				{ "label": "Regular", "value": 400 },
+				{ "label": "Bold", "value": 700 },
+				{ "label": "Black", "value": 900 }
+			],
+			"sample": {
+				"pt": "Leitura limpa e funcional para catálogos, especificações e guias.",
+				"en": "Clean, functional reading for catalogs, specs, and field guides."
+			}
+		}
+	],
+	"logos": [
+		{
+			"id": "fistel-full",
+			"name": { "pt": "Logotipo Principal", "en": "Primary Wordmark" },
+			"src": "/brand/fistel/logo.svg",
+			"surface": "dark",
+			"downloads": [{ "label": "SVG", "href": "/brand/fistel/logo.svg" }]
+		}
+	],
+	"patterns": [
+		{
+			"id": "fistel-pattern-dark",
+			"name": { "pt": "Pattern Escuro", "en": "Dark Pattern" },
+			"src": "/brand/fistel/patern-dark.png",
+			"tile": false,
+			"surface": "dark",
+			"backgroundColor": "#101820"
+		},
+		{
+			"id": "fistel-pattern-light",
+			"name": { "pt": "Pattern Claro", "en": "Light Pattern" },
+			"src": "/brand/fistel/pattern-light.png",
+			"tile": false,
+			"surface": "light",
+			"backgroundColor": "#EBEBEB"
+		}
+	],
+	"archetypes": ["hero", "explorer"]
+}

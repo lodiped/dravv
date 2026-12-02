@@ -3,7 +3,6 @@
 	import { resolve } from '$app/paths';
 	import Header from '$lib/components/Header.svelte';
 	import Footer from '$lib/components/Footer.svelte';
-	import Mouse from '$lib/components/Mouse.svelte';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { checkLang, lang } from '$lib/lang.svelte';
 	import type { ProjectConfig } from '$lib/three/projectConfig';
@@ -45,25 +44,23 @@
 	});
 </script>
 
-<Mouse />
-
 <svelte:head>
 	<title>{isPt ? 'Visualizador 3D · Estúdio DRAVV' : '3D Viewer · Estúdio DRAVV'}</title>
 </svelte:head>
 
 <Header />
 
-<main class="min-h-dvh w-full bg-black px-6 pt-32 pb-32 lg:pt-40">
+<main class="min-h-dvh w-full bg-[#ebebeb] px-6 pt-32 pb-32 lg:pt-40">
 	<div class="mx-auto max-w-4xl">
 		<!-- Page heading -->
 		<div class="mb-12">
-			<p class="mb-3 text-[11px] font-medium tracking-[0.2em] text-emerald-500 uppercase">
+			<p class="mb-3 text-[11px] font-medium tracking-[0.2em] text-emerald-700 uppercase">
 				{isPt ? 'ESTÚDIO DRAVV · VISUALIZADOR' : 'ESTÚDIO DRAVV · VIEWER'}
 			</p>
-			<h1 class="text-4xl font-semibold tracking-tight text-white lg:text-5xl">
+			<h1 class="text-4xl font-semibold tracking-tight text-[#111111] lg:text-5xl">
 				{isPt ? 'Calendários 3D' : '3D Calendars'}
 			</h1>
-			<p class="mt-3 max-w-md text-sm leading-relaxed text-neutral-400">
+			<p class="mt-3 max-w-md text-sm leading-relaxed text-neutral-600">
 				{isPt
 					? 'Selecione um projeto para visualizar o calendário em 3D interativo.'
 					: 'Select a project to view its interactive 3D calendar.'}
@@ -72,8 +69,8 @@
 
 		<!-- Loading -->
 		{#if loading}
-			<div class="flex items-center gap-3 text-sm text-neutral-400">
-				<span class="h-2 w-2 animate-pulse rounded-full bg-emerald-500"></span>
+			<div class="flex items-center gap-3 text-sm text-neutral-600">
+				<span class="h-2 w-2 animate-pulse rounded-full bg-emerald-600"></span>
 				{isPt ? 'Carregando projetos...' : 'Loading projects...'}
 			</div>
 		{/if}
@@ -81,7 +78,7 @@
 		<!-- Error -->
 		{#if loadError}
 			<div
-				class="max-w-sm rounded-2xl border border-red-500/20 bg-neutral-950 p-5 text-sm text-neutral-300"
+				class="max-w-sm rounded-2xl border border-red-500/30 bg-white/80 p-5 text-sm text-neutral-800"
 			>
 				{loadError}
 			</div>
@@ -96,27 +93,27 @@
 							href={resolve(`/3d/${project.id}`)}
 							onmouseenter={() => (cursorText.value = '3D')}
 							onmouseleave={() => (cursorText.value = 'DRAVV')}
-							class="group flex h-full flex-col gap-3 rounded-2xl border border-white/10 bg-neutral-950 p-5 transition hover:border-emerald-500/40 hover:bg-neutral-900 lg:cursor-none"
+							class="group flex h-full flex-col gap-3 rounded-2xl border border-black/10 bg-white/70 p-5 transition hover:border-emerald-600/40 hover:bg-white lg:cursor-none"
 						>
 							<!-- Thumbnail placeholder -->
 							<div
-								class="flex h-32 items-center justify-center rounded-xl border border-white/5 bg-[radial-gradient(ellipse_at_50%_40%,#161c18_0%,#080a08_100%)]"
+								class="flex h-32 items-center justify-center rounded-xl border border-black/5 bg-[radial-gradient(ellipse_at_50%_40%,#161c18_0%,#080a08_100%)]"
 							>
 								<span class="text-3xl opacity-40">📅</span>
 							</div>
 
 							<div class="flex-1">
 								<p
-									class="mb-1 text-[10px] font-medium tracking-[0.18em] text-emerald-500 uppercase"
+									class="mb-1 text-[10px] font-medium tracking-[0.18em] text-emerald-700 uppercase"
 								>
 									{project.eyebrow}
 								</p>
-								<h2 class="text-sm font-semibold text-white">{project.name}</h2>
-								<p class="mt-0.5 text-xs text-neutral-400">{project.subtitle}</p>
+								<h2 class="text-sm font-semibold text-[#111111]">{project.name}</h2>
+								<p class="mt-0.5 text-xs text-neutral-600">{project.subtitle}</p>
 							</div>
 
 							<span
-								class="text-[11px] font-medium tracking-wider text-neutral-500 uppercase transition group-hover:text-emerald-400"
+								class="text-[11px] font-medium tracking-wider text-neutral-500 uppercase transition group-hover:text-emerald-700"
 							>
 								{isPt ? 'Ver em 3D →' : 'View in 3D →'}
 							</span>
@@ -128,7 +125,7 @@
 
 		<!-- Empty state -->
 		{#if !loading && !loadError && projects.length === 0}
-			<p class="text-sm text-neutral-500">
+			<p class="text-sm text-neutral-600">
 				{isPt ? 'Nenhum projeto disponível.' : 'No projects available.'}
 			</p>
 		{/if}

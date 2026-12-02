@@ -1,11 +1,10 @@
 <script lang="ts">
-	import Dravv from '$lib/assets/dravv.png';
+	import Dravv from '$lib/assets/dravvlogo.svg';
 	import { onMount } from 'svelte';
 	import { checkLang, lang } from '$lib/lang.svelte';
 	import Sapo from '$lib/assets/sapo.png';
 	import Header from '$lib/components/Header.svelte';
 	import Footer from '$lib/components/Footer.svelte';
-	import Mouse from '$lib/components/Mouse.svelte';
 
 	let catchText = $derived(lang.value === 'pt' ? 'Campanhas' : 'Campaigns');
 	onMount(() => {
@@ -13,7 +12,6 @@
 	});
 </script>
 
-<Mouse />
 <svelte:head>
 	<title>Estúdio DRAVV</title>
 </svelte:head>
@@ -26,7 +24,11 @@
 		src={Sapo}
 		alt=""
 	/>
-	<img class=" pointer-events-none z-1 drop-shadow-xl" src={Dravv} alt="Logo Estúdio DRAW" />
+	<img
+		class="pointer-events-none z-1 w-full max-w-[1623px] drop-shadow-xl"
+		src={Dravv}
+		alt="Logo Estúdio DRAVV"
+	/>
 	<p>Branding, {catchText} & Web Design</p>
 </div>
 
