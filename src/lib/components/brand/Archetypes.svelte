@@ -22,7 +22,10 @@
 	import { JUNG_ARCHETYPES } from '$lib/brands/archetypes';
 	import type { BrandArchetypeEntry, BrandColor } from '$lib/brands/types';
 
-	const ARCHETYPE_ICONS: Record<string, Component<{ size?: number; strokeWidth?: number; color?: string; class?: string }>> = {
+	const ARCHETYPE_ICONS: Record<
+		string,
+		Component<{ size?: number; strokeWidth?: number; color?: string; class?: string }>
+	> = {
 		innocent: Bird,
 		sage: Brain,
 		hero: BicepsFlexed,
@@ -41,15 +44,17 @@
 
 	let {
 		archetypes = [],
-		accent = '#10B981',
+		accent,
 		colors = []
 	}: {
 		archetypes: BrandArchetypeEntry[];
-		accent?: string;
+		accent: string;
 		colors?: BrandColor[];
 	} = $props();
 
 	let isPt = $derived(lang.value !== 'en');
+
+	// ── Donut geometry ────────────────────────────────────────────────────────
 
 	const CX = 320;
 	const CY = 280;
@@ -89,85 +94,147 @@
 		};
 	}
 
-	function buildSliceGeometry(index: number) {
-		const step = 360 / JUNG_ARCHETYPES.length;
-		return buildArcGeometry(-90 + index * step + GAP_DEG / 2, -90 + (index + 1) * step - GAP_DEG / 2);
-	}
+	const STEP_DEG = 360 / JUNG_ARCHETYPES.length;
 
 	const SLICES = JUNG_ARCHETYPES.map((item, idx) => ({
 		...item,
-		...buildSliceGeometry(idx)
+		...buildArcGeometry(
+			-90 + idx * STEP_DEG + GAP_DEG / 2,
+			-90 + (idx + 1) * STEP_DEG - GAP_DEG / 2
+		)
 	}));
 
-	let sectionEl: HTMLElement;
-	let svgEl: SVGSVGElement;
-	let titleEl: HTMLElement;
+	type Slice = (typeof SLICES)[number] & { percentage?: number };
 
-	let normalizedArchetypes = $derived(
-		archetypes.map((entry) =>
-			typeof entry === 'string' ? { id: entry, percentage: undefined } : entry
-		)
-	);
-	let activeIds = $derived(normalizedArchetypes.map((a) => a.id));
+	// ── Active archetypes ─────────────────────────────────────────────────────
+
 	let activeSlices = $derived(
-		normalizedArchetypes
-			.map((entry) => {
-				const slice = SLICES.find((s) => s.id === entry.id);
-				return slice ? { ...slice, percentage: entry.percentage } : null;
-			})
-			.filter((s): s is (typeof SLICES)[number] & { percentage?: number } => Boolean(s))
+		archetypes.flatMap((entry): Slice[] => {
+			const { id, percentage } = typeof entry === 'string' ? { id: entry, percentage: undefined } : entry;
+			const slice = SLICES.find((s) => s.id === id);
+			return slice ? [{ ...slice, percentage }] : [];
+		})
 	);
+	let activeIds = $derived(activeSlices.map((s) => s.id));
+	let inactiveSlices = $derived(SLICES.filter((s) => !activeIds.includes(s.id)));
 	let hasPercentages = $derived(
 		activeSlices.length === 2 && activeSlices.every((s) => s.percentage != null)
 	);
 
-	function parseHex(hex: string): [number, number, number] | null {
-		const clean = hex.trim().replace('#', '');
-		if (clean.length !== 6) return null;
-		const r = parseInt(clean.slice(0, 2), 16);
-		const g = parseInt(clean.slice(2, 4), 16);
-		const b = parseInt(clean.slice(4, 6), 16);
-		return Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b) ? null : [r, g, b];
+	// ── Palette (derived entirely from the brand's colors + accent) ───────────
+
+	type RGB = [number, number, number];
+
+	const BLACK: RGB = [0, 0, 0];
+	const WHITE: RGB = [255, 255, 255];
+
+	function parseHex(hex: string): RGB | null {
+		let clean = hex.trim().replace('#', '');
+		if (clean.length === 3) clean = [...clean].map((c) => c + c).join('');
+		if (!/^[0-9a-f]{6}$/i.test(clean)) return null;
+		return [0, 2, 4].map((i) => parseInt(clean.slice(i, i + 2), 16)) as RGB;
 	}
 
-	function isLightHex(hex: string): boolean {
-		const rgb = parseHex(hex);
-		if (!rgb) return false;
-		return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255 > 0.58;
-	}
+	const luminance = ([r, g, b]: RGB) => (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+	const mix = (a: RGB, b: RGB, t: number) => a.map((v, i) => v + (b[i] - v) * t) as RGB;
+	const toHex = (rgb: RGB) =>
+		'#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+	const rgba = (rgb: RGB, alpha: number) => `rgba(${rgb.map(Math.round).join(', ')}, ${alpha})`;
 
-	/** Picks the strongest non-neutral brand color (preferring primary, then accent). */
-	let dominantBg = $derived.by(() => {
-		const candidates = colors.filter((c) => {
+	let accentRgb = $derived(parseHex(accent) ?? [128, 128, 128]);
+
+	let parsedColors = $derived(
+		colors.flatMap((c) => {
 			const rgb = parseHex(c.value);
-			if (!rgb) return false;
-			const chroma = Math.max(...rgb) - Math.min(...rgb);
-			const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
-			return chroma > 25 && lum > 0.04 && lum < 0.82;
-		});
-		const primary = candidates.find((c) => c.role === 'primary');
-		if (primary) return primary.value;
-		const accentMatch = candidates.find((c) => c.role === 'accent');
-		return accentMatch?.value ?? candidates[0]?.value ?? accent;
+			return rgb ? [{ role: c.role, rgb, lum: luminance(rgb) }] : [];
+		})
+	);
+	let byLuminance = $derived([...parsedColors].sort((a, b) => a.lum - b.lum));
+
+	/** Dark base: an explicit dark `surface` color, else the darkest brand color, else a deep accent tint. */
+	let surface = $derived.by((): RGB => {
+		const explicit = parsedColors.find((c) => c.role === 'surface' && c.lum < 0.5);
+		if (explicit) return explicit.rgb;
+		const darkest = byLuminance[0];
+		return darkest && darkest.lum < 0.35 ? darkest.rgb : mix(accentRgb, BLACK, 0.9);
 	});
 
-	let dominantIsLight = $derived(isLightHex(dominantBg));
-
-	let dominantIndex = $derived.by(() => {
-		if (!hasPercentages || activeSlices.length < 2) return 0;
-		return (activeSlices[1]?.percentage ?? 0) > (activeSlices[0]?.percentage ?? 0) ? 1 : 0;
+	/** Light foreground: the lightest brand color, else a pale accent tint. */
+	let ink = $derived.by((): RGB => {
+		const lightest = byLuminance.at(-1);
+		return lightest && lightest.lum > 0.65 ? lightest.rgb : mix(accentRgb, WHITE, 0.92);
 	});
+
+	let muted = $derived(
+		parsedColors.find((c) => c.role === 'muted')?.rgb ?? mix(ink, surface, 0.5)
+	);
+
+	/** Strongest non-neutral brand color (preferring primary, then accent) for the dominant panel. */
+	let dominantBg = $derived.by((): RGB => {
+		const candidates = parsedColors.filter(
+			(c) => Math.max(...c.rgb) - Math.min(...c.rgb) > 25 && c.lum > 0.04 && c.lum < 0.82
+		);
+		const pick =
+			candidates.find((c) => c.role === 'primary') ??
+			candidates.find((c) => c.role === 'accent') ??
+			candidates[0];
+		return pick?.rgb ?? accentRgb;
+	});
+
+	/** Whichever of ink/surface contrasts more with the dominant panel. */
+	let dominantFg = $derived.by((): RGB => {
+		const bgLum = luminance(dominantBg);
+		return Math.abs(luminance(ink) - bgLum) >= Math.abs(luminance(surface) - bgLum)
+			? ink
+			: surface;
+	});
+
+	let palette = $derived({
+		surface: toHex(surface),
+		panel: toHex(mix(surface, ink, 0.02)),
+		ink: toHex(ink),
+		soft: toHex(mix(ink, surface, 0.35)),
+		muted: toHex(muted),
+		line: rgba(ink, 0.16),
+		divider: rgba(ink, 0.1),
+		shadow: rgba(surface, 0.9),
+		dominantBg: toHex(dominantBg),
+		dominantFg: toHex(dominantFg),
+		dominantBody: rgba(dominantFg, 0.8)
+	});
+
+	// ── Split panels ──────────────────────────────────────────────────────────
+
+	let dominantIndex = $derived(
+		hasPercentages && (activeSlices[1].percentage ?? 0) > (activeSlices[0].percentage ?? 0) ? 1 : 0
+	);
 
 	function panelBasis(index: number): number {
 		if (!hasPercentages) return 50;
-		const pct = activeSlices[index]?.percentage ?? 50;
-		return Math.max(15, Math.min(85, pct));
+		return Math.max(15, Math.min(85, activeSlices[index]?.percentage ?? 50));
 	}
 
-	onMount(() => {
-		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		if (!sectionEl || !svgEl) return;
+	function setCursor(item: Slice) {
+		cursorText.value = (isPt ? item.pt : item.en).toUpperCase();
+	}
 
+	function resetCursor() {
+		cursorText.value = 'DRAVV';
+	}
+
+	// ── Scroll choreography ───────────────────────────────────────────────────
+
+	let sectionEl = $state<HTMLElement | null>(null);
+	let svgEl = $state<SVGSVGElement | null>(null);
+	let titleEl = $state<HTMLElement | null>(null);
+
+	onMount(() => {
+		const section = sectionEl;
+		const svg = svgEl;
+		const title = titleEl;
+		if (!section || !svg || !title) return;
+
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const mm = gsap.matchMedia();
 
 		mm.add(
@@ -176,19 +243,23 @@
 				isMobile: '(max-width: 639px)'
 			},
 			(context) => {
-				const { isMobile } = context.conditions as { isDesktop: boolean; isMobile: boolean };
+				const { isMobile } = context.conditions as { isMobile: boolean };
 
-				const allGroups = Array.from(svgEl.querySelectorAll<SVGGElement>('.slice-group'));
+				const allGroups = Array.from(svg.querySelectorAll<SVGGElement>('.slice-group'));
 				const inactiveGroups = allGroups.filter((g) => g.dataset.active !== 'true');
 				const activeGroups = activeIds
 					.map((id) => allGroups.find((g) => g.dataset.id === id))
 					.filter((g): g is SVGGElement => Boolean(g));
-				const splitPanels = Array.from(
-					sectionEl.querySelectorAll<HTMLElement>('.split-panel')
-				);
-				const splitContents = Array.from(
-					sectionEl.querySelectorAll<HTMLElement>('.split-content')
-				);
+				const splitPanels = Array.from(section.querySelectorAll<HTMLElement>('.split-panel'));
+				const splitContents = Array.from(section.querySelectorAll<HTMLElement>('.split-content'));
+				const pctLabels = Array.from(svg.querySelectorAll<SVGTextElement>('.slice-pct'));
+
+				if (reducedMotion) {
+					gsap.set([title, svg], { opacity: 0 });
+					gsap.set(splitPanels, { opacity: 1 });
+					gsap.set(splitContents, { opacity: 1, x: 0, y: 0 });
+					return;
+				}
 
 				const proportionalArcs = hasPercentages
 					? (() => {
@@ -200,27 +271,10 @@
 							];
 						})()
 					: null;
-				const pctLabels = Array.from(svgEl.querySelectorAll<SVGTextElement>('.slice-pct'));
 
-				if (reducedMotion) {
-					gsap.set(titleEl, { opacity: 0 });
-					gsap.set(svgEl, { opacity: 0 });
-					gsap.set(splitPanels, { opacity: 1 });
-					gsap.set(splitContents, { opacity: 1, x: 0, y: 0 });
-					return;
-				}
-
-				gsap.set(svgEl, {
-					scale: 1,
-					opacity: 1,
-					transformOrigin: 'center center'
-				});
-				gsap.set(allGroups, {
-					opacity: 0,
-					scale: 0.92,
-					svgOrigin: `${CX} ${CY}`
-				});
-				gsap.set(titleEl, { opacity: 0, y: 20, scale: 0.96 });
+				gsap.set(svg, { scale: 1, opacity: 1, transformOrigin: 'center center' });
+				gsap.set(allGroups, { opacity: 0, scale: 0.92, svgOrigin: `${CX} ${CY}` });
+				gsap.set(title, { opacity: 0, y: 20, scale: 0.96 });
 				gsap.set(pctLabels, { opacity: 0 });
 				gsap.set(splitPanels, { opacity: 0, pointerEvents: 'none' });
 				splitContents.forEach((el, i) => {
@@ -233,7 +287,7 @@
 
 				const tl = gsap.timeline({
 					scrollTrigger: {
-						trigger: sectionEl,
+						trigger: section,
 						start: 'top top',
 						end: hasPercentages ? '+=360%' : '+=290%',
 						pin: true,
@@ -252,35 +306,13 @@
 				});
 
 				// 2. Announcement title appears over the donut, pauses briefly, then exits
-				tl.to(titleEl, {
-					opacity: 1,
-					y: 0,
-					scale: 1,
-					duration: 0.5,
-					ease: 'power2.out'
-				})
+				tl.to(title, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: 'power2.out' })
 					.to({}, { duration: 0.45 })
-					.to(titleEl, {
-						opacity: 0,
-						y: -16,
-						scale: 1.03,
-						duration: 0.45,
-						ease: 'power2.in'
-					});
+					.to(title, { opacity: 0, y: -16, scale: 1.03, duration: 0.45, ease: 'power2.in' });
 
-				// 3. Inactive slices fade out; if percentages exist, active slices first expand into their 100% donut split
+				// 3. Inactive slices fade out; with percentages, active slices morph into their proportional split
 				tl.addLabel('focus');
-
-				tl.to(
-					inactiveGroups,
-					{
-						opacity: 0,
-						scale: 0.9,
-						duration: 0.7,
-						ease: 'power2.inOut'
-					},
-					'focus'
-				);
+				tl.to(inactiveGroups, { opacity: 0, scale: 0.9, duration: 0.7, ease: 'power2.inOut' }, 'focus');
 
 				if (proportionalArcs) {
 					activeGroups.forEach((g, i) => {
@@ -291,15 +323,7 @@
 						const lx = Number(g.dataset.lx ?? CX);
 						const ly = Number(g.dataset.ly ?? CY);
 
-						tl.to(
-							g,
-							{
-								opacity: 1,
-								duration: 0.55,
-								ease: 'power2.out'
-							},
-							'focus'
-						);
+						tl.to(g, { opacity: 1, duration: 0.55, ease: 'power2.out' }, 'focus');
 
 						if (wedge) {
 							tl.to(
@@ -318,94 +342,111 @@
 						if (label) {
 							tl.to(
 								label,
-								{
-									x: arc.lx - lx,
-									y: arc.ly - ly,
-									duration: 0.85,
-									ease: 'power3.inOut'
-								},
+								{ x: arc.lx - lx, y: arc.ly - ly, duration: 0.85, ease: 'power3.inOut' },
 								'focus+=0.1'
 							);
 						}
 					});
 
-					if (pctLabels.length > 0) {
-						tl.to(
-							pctLabels,
-							{
-								opacity: 1,
-								duration: 0.35,
-								ease: 'power2.out'
-							},
-							'focus+=0.55'
-						);
-					}
-
+					tl.to(pctLabels, { opacity: 1, duration: 0.35, ease: 'power2.out' }, 'focus+=0.55');
 					tl.to({}, { duration: 0.45 });
 					tl.addLabel('cards');
 				} else {
 					tl.addLabel('cards', 'focus');
+					tl.to(activeGroups, { opacity: 1, duration: 0.45, ease: 'power2.out' }, 'cards');
 				}
 
 				// 4. Donut expands out as full-viewport proportional split panels reveal around the center seam
-				if (!proportionalArcs) {
-					tl.to(
-						activeGroups,
-						{
-							opacity: 1,
-							duration: 0.45,
-							ease: 'power2.out'
-						},
-						'cards'
-					);
-				}
-
-				tl.to(
-					svgEl,
-					{
-						scale: 2.3,
-						opacity: 0,
-						duration: 0.85,
-						ease: 'power3.inOut'
-					},
-					'cards'
-				);
-
+				tl.to(svg, { scale: 2.3, opacity: 0, duration: 0.85, ease: 'power3.inOut' }, 'cards');
 				tl.to(
 					splitPanels,
-					{
-						opacity: 1,
-						pointerEvents: 'auto',
-						duration: 0.65,
-						ease: 'power2.out'
-					},
+					{ opacity: 1, pointerEvents: 'auto', duration: 0.65, ease: 'power2.out' },
 					'cards+=0.2'
 				);
-
 				tl.to(
 					splitContents,
-					{
-						opacity: 1,
-						x: 0,
-						y: 0,
-						duration: 0.65,
-						stagger: 0.08,
-						ease: 'power3.out'
-					},
+					{ opacity: 1, x: 0, y: 0, duration: 0.65, stagger: 0.08, ease: 'power3.out' },
 					'cards+=0.35'
 				);
 
 				// 5. Hold on the full-screen split before releasing scroll
 				tl.to({}, { duration: 0.7 });
 			},
-			sectionEl
+			section
 		);
 
-		return () => {
-			mm.revert();
-		};
+		return () => mm.revert();
 	});
 </script>
+
+{#snippet sliceGroup(item: Slice, active: boolean)}
+	{@const Icon = ARCHETYPE_ICONS[item.id]}
+	{@const label = isPt ? item.pt : item.en}
+	<g
+		data-id={item.id}
+		data-active={active}
+		data-lx={item.lx}
+		data-ly={item.ly}
+		role={active ? 'img' : undefined}
+		aria-label={active ? label : undefined}
+		onmouseenter={active ? () => setCursor(item) : undefined}
+		onmouseleave={active ? resetCursor : undefined}
+		class="slice-group"
+	>
+		<path
+			d={item.d}
+			fill={palette.surface}
+			stroke={palette.line}
+			stroke-width="1"
+			class="slice-wedge"
+		/>
+		<g class="slice-label pointer-events-none select-none">
+			{#if Icon}
+				<g transform="translate({item.lx - 8}, {item.ly - 22})">
+					<Icon size={16} strokeWidth={1.6} color={active ? accent : palette.soft} />
+				</g>
+			{/if}
+			<text
+				x={item.lx}
+				y={item.ly + 2}
+				text-anchor="middle"
+				dominant-baseline="middle"
+				fill={active ? accent : palette.muted}
+				font-size="8.5"
+				font-family="monospace"
+				letter-spacing="1.5"
+			>
+				{item.num}
+			</text>
+			<text
+				x={item.lx}
+				y={item.ly + 15}
+				text-anchor="middle"
+				dominant-baseline="middle"
+				fill={palette.ink}
+				font-size="10.5"
+				font-weight="500"
+			>
+				{label}
+			</text>
+			{#if item.percentage != null}
+				<text
+					x={item.lx}
+					y={item.ly + 29}
+					text-anchor="middle"
+					dominant-baseline="middle"
+					fill={accent}
+					font-size="10"
+					font-family="monospace"
+					font-weight="700"
+					class="slice-pct"
+				>
+					{item.percentage}%
+				</text>
+			{/if}
+		</g>
+	</g>
+{/snippet}
 
 <section
 	bind:this={sectionEl}
@@ -413,7 +454,9 @@
 >
 	<h2
 		bind:this={titleEl}
-		class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6 text-center text-3xl font-semibold tracking-tight text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)] sm:text-5xl md:text-6xl"
+		style:color={palette.ink}
+		style:filter="drop-shadow(0 4px 24px {palette.shadow})"
+		class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6 text-center text-3xl font-semibold tracking-tight sm:text-5xl md:text-6xl"
 	>
 		{isPt ? 'O Arquétipo da Sua Marca' : 'Your Brand Archetype'}
 	</h2>
@@ -425,160 +468,34 @@
 		aria-label={isPt ? 'Arquétipos da marca' : 'Brand archetypes'}
 	>
 		<g id="inactive-layer">
-			{#each SLICES.filter((s) => activeIds.indexOf(s.id) === -1) as item (item.id)}
-				{@const Icon = ARCHETYPE_ICONS[item.id]}
-				<g
-					data-id={item.id}
-					data-active="false"
-					data-lx={item.lx}
-					data-ly={item.ly}
-					class="slice-group"
-				>
-					<path
-						d={item.d}
-						fill="#0a0a0a"
-						stroke="rgba(255,255,255,0.16)"
-						stroke-width="1"
-						class="slice-wedge"
-					/>
-					<g class="slice-label pointer-events-none select-none">
-						{#if Icon}
-							<g transform="translate({item.lx - 8}, {item.ly - 22})">
-								<Icon size={16} strokeWidth={1.6} color="#a3a3a3" />
-							</g>
-						{/if}
-						<text
-							x={item.lx}
-							y={item.ly + 2}
-							text-anchor="middle"
-							dominant-baseline="middle"
-							fill="#737373"
-							font-size="8.5"
-							font-family="monospace"
-							letter-spacing="1.5"
-						>
-							{item.num}
-						</text>
-						<text
-							x={item.lx}
-							y={item.ly + 15}
-							text-anchor="middle"
-							dominant-baseline="middle"
-							fill="#ffffff"
-							font-size="10.5"
-							font-weight="500"
-						>
-							{isPt ? item.pt : item.en}
-						</text>
-						{#if item.percentage != null}
-							<text
-								x={item.lx}
-								y={item.ly + 29}
-								text-anchor="middle"
-								dominant-baseline="middle"
-								fill={accent}
-								font-size="10"
-								font-family="monospace"
-								font-weight="700"
-								class="slice-pct"
-							>
-								{item.percentage}%
-							</text>
-						{/if}
-					</g>
-				</g>
+			{#each inactiveSlices as item (item.id)}
+				{@render sliceGroup(item, false)}
 			{/each}
 		</g>
 
 		<g id="active-layer">
 			{#each activeSlices as item (item.id)}
-				{@const Icon = ARCHETYPE_ICONS[item.id]}
-				<g
-					data-id={item.id}
-					data-active="true"
-					data-lx={item.lx}
-					data-ly={item.ly}
-					role="img"
-					onmouseenter={() => (cursorText.value = (isPt ? item.pt : item.en).toUpperCase())}
-					onmouseleave={() => (cursorText.value = 'DRAVV')}
-					class="slice-group"
-				>
-					<path
-						d={item.d}
-						fill="#0a0a0a"
-						stroke="rgba(255,255,255,0.16)"
-						stroke-width="1"
-						class="slice-wedge"
-					/>
-					<g class="slice-label pointer-events-none select-none">
-						{#if Icon}
-							<g transform="translate({item.lx - 8}, {item.ly - 22})">
-								<Icon size={16} strokeWidth={1.6} color={accent} />
-							</g>
-						{/if}
-						<text
-							x={item.lx}
-							y={item.ly + 2}
-							text-anchor="middle"
-							dominant-baseline="middle"
-							fill={accent}
-							font-size="8.5"
-							font-family="monospace"
-							letter-spacing="1.5"
-						>
-							{item.num}
-						</text>
-						<text
-							x={item.lx}
-							y={item.ly + 15}
-							text-anchor="middle"
-							dominant-baseline="middle"
-							fill="#ffffff"
-							font-size="10.5"
-							font-weight="500"
-						>
-							{isPt ? item.pt : item.en}
-						</text>
-						{#if item.percentage != null}
-							<text
-								x={item.lx}
-								y={item.ly + 29}
-								text-anchor="middle"
-								dominant-baseline="middle"
-								fill={accent}
-								font-size="10"
-								font-family="monospace"
-								font-weight="700"
-								class="slice-pct"
-							>
-								{item.percentage}%
-							</text>
-						{/if}
-					</g>
-				</g>
+				{@render sliceGroup(item, true)}
 			{/each}
 		</g>
-
-		<!-- Full-viewport proportional split panels anchored to the center seam -->
 	</svg>
 
 	<div class="pointer-events-none absolute inset-0 z-10 flex h-full w-full flex-col sm:flex-row">
 		{#each activeSlices as item, i (item.id)}
 			{@const Icon = ARCHETYPE_ICONS[item.id]}
-			{@const basis = panelBasis(i)}
 			{@const isFirst = i === 0}
 			{@const isDominant = i === dominantIndex}
-			{@const fgAccent = isDominant ? (dominantIsLight ? '#111111' : '#ffffff') : accent}
+			{@const fgAccent = isDominant ? palette.dominantFg : accent}
 			<div
 				role="region"
 				aria-label={isPt ? item.pt : item.en}
-				onmouseenter={() => (cursorText.value = (isPt ? item.pt : item.en).toUpperCase())}
-				onmouseleave={() => (cursorText.value = 'DRAVV')}
-				style="flex-basis: {basis}%; {isDominant ? `background-color: ${dominantBg};` : ''}"
-				class="split-panel flex min-h-0 min-w-0 flex-none flex-col overflow-hidden px-6 lg:cursor-none {isDominant
-					? ''
-					: 'bg-[#0f0f0f]'} {isFirst
-					? 'items-center justify-end border-b border-white/10 pb-5 text-center sm:items-end sm:justify-center sm:border-r sm:border-b-0 sm:pr-12 sm:pb-0 sm:pl-8 sm:text-right md:pr-16'
+				onmouseenter={() => setCursor(item)}
+				onmouseleave={resetCursor}
+				style:flex-basis="{panelBasis(i)}%"
+				style:background-color={isDominant ? palette.dominantBg : palette.panel}
+				style:border-color={palette.divider}
+				class="split-panel flex min-h-0 min-w-0 flex-none flex-col overflow-hidden px-6 lg:cursor-none {isFirst
+					? 'items-center justify-end border-b pb-5 text-center sm:items-end sm:justify-center sm:border-r sm:border-b-0 sm:pr-12 sm:pb-0 sm:pl-8 sm:text-right md:pr-16'
 					: 'items-center justify-start pt-5 text-center sm:items-start sm:justify-center sm:pt-0 sm:pr-8 sm:pl-12 sm:text-left md:pl-16'}"
 			>
 				<div
@@ -587,28 +504,19 @@
 						: 'items-center sm:items-start'}"
 				>
 					<div
-						class="flex items-center gap-3 sm:gap-4 {isFirst
-							? 'flex-row sm:flex-row-reverse'
-							: 'flex-row'}"
+						class="flex items-center gap-3 sm:gap-4 {isFirst ? 'flex-row sm:flex-row-reverse' : 'flex-row'}"
+						style:color={fgAccent}
 					>
 						{#if Icon}
-							<div class="shrink-0" style="color: {fgAccent};">
+							<div class="shrink-0">
 								<Icon class="h-10 w-10 sm:h-12 sm:w-12" strokeWidth={1.5} />
 							</div>
 						{/if}
 
 						<div class="flex flex-col">
-							<span
-								class="font-mono text-xs tracking-[0.2em] uppercase"
-								style="color: {fgAccent};"
-							>
-								{item.num}
-							</span>
+							<span class="font-mono text-xs tracking-[0.2em] uppercase">{item.num}</span>
 							{#if item.percentage != null}
-								<span
-									class="font-mono text-3xl leading-none font-bold tracking-tight sm:text-5xl"
-									style="color: {fgAccent};"
-								>
+								<span class="font-mono text-3xl leading-none font-bold tracking-tight sm:text-5xl">
 									{item.percentage}%
 								</span>
 							{/if}
@@ -616,21 +524,15 @@
 					</div>
 
 					<h3
-						class="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl md:text-4xl {isDominant
-							? dominantIsLight
-								? 'text-black'
-								: 'text-white'
-							: 'text-white'}"
+						style:color={isDominant ? palette.dominantFg : palette.ink}
+						class="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl md:text-4xl"
 					>
 						{isPt ? item.pt : item.en}
 					</h3>
 
 					<p
-						class="max-w-sm text-sm leading-relaxed sm:text-base {isDominant
-							? dominantIsLight
-								? 'text-black/75'
-								: 'text-white/80'
-							: 'text-neutral-400'}"
+						style:color={isDominant ? palette.dominantBody : palette.soft}
+						class="max-w-sm text-sm leading-relaxed sm:text-base"
 					>
 						{isPt ? item.summaryPt : item.summaryEn}
 					</p>

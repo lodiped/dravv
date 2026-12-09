@@ -6,6 +6,8 @@ The source of truth for agent rules and skills is `.agents/`. Edit those files, 
 
 @.agents/rules/no-build.md
 
+@.agents/rules/svelte-runes.md
+
 ## Read when relevant
 
 Before working on these topics, read the matching rule file in full:
