@@ -21,7 +21,7 @@
 
 	let isPt = $derived(lang.value !== 'en');
 	let toggledIds = $state<Record<string, boolean>>({});
-	let sectionEl: HTMLElement;
+	let sectionEl = $state<HTMLElement | null>(null);
 
 	function isTileable(pattern: BrandPattern): boolean {
 		return pattern.tile ?? tile;

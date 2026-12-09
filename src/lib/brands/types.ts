@@ -43,6 +43,21 @@ export interface BrandPattern {
 	backgroundColor?: string;
 }
 
+export interface BrandApplication {
+	id: string;
+	src: string;
+	name?: LocalizedText;
+	backgroundColor?: string;
+	logoColor?: string;
+	subtextColor?: string;
+}
+
+export interface BrandMockup {
+	id: string;
+	src: string;
+	caption?: LocalizedText;
+}
+
 export type BrandArchetypeEntry = string | { id: string; percentage?: number };
 
 export interface BrandData {
@@ -59,6 +74,8 @@ export interface BrandData {
 	colors: BrandColor[];
 	typography: BrandTypeface[];
 	logos: BrandLogo[];
+	applications?: BrandApplication[];
+	mockups?: BrandMockup[];
 	patterns?: BrandPattern[];
 	archetypes?: BrandArchetypeEntry[];
 }

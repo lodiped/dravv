@@ -20,7 +20,7 @@
 	import { cursorText } from '$lib/cursor.svelte';
 	import { lang } from '$lib/lang.svelte';
 	import { JUNG_ARCHETYPES } from '$lib/brands/archetypes';
-	import type { BrandArchetypeEntry } from '$lib/brands/types';
+	import type { BrandArchetypeEntry, BrandColor } from '$lib/brands/types';
 
 	const ARCHETYPE_ICONS: Record<string, Component<{ size?: number; strokeWidth?: number; color?: string; class?: string }>> = {
 		innocent: Bird,
@@ -41,31 +41,22 @@
 
 	let {
 		archetypes = [],
-		accent = '#10B981'
+		accent = '#10B981',
+		colors = []
 	}: {
 		archetypes: BrandArchetypeEntry[];
 		accent?: string;
+		colors?: BrandColor[];
 	} = $props();
 
 	let isPt = $derived(lang.value !== 'en');
 
 	const CX = 320;
 	const CY = 280;
-	const R_IN = 115;
-	const R_OUT = 245;
+	const R_IN = 126;
+	const R_OUT = 272;
 	const R_MID = (R_IN + R_OUT) / 2;
 	const GAP_DEG = 2.6;
-
-	// Target rectangular card bounds inside viewBox="0 0 640 560"
-	const TARGET_CARDS_DESKTOP = [
-		{ x: 48, y: 155, w: 252, h: 250, d: 'M48,155 H300 V405 H48 Z' },
-		{ x: 340, y: 155, w: 252, h: 250, d: 'M340,155 H592 V405 H340 Z' }
-	] as const;
-
-	const TARGET_CARDS_MOBILE = [
-		{ x: 70, y: 24, w: 500, h: 242, d: 'M70,24 H570 V266 H70 Z' },
-		{ x: 70, y: 294, w: 500, h: 242, d: 'M70,294 H570 V536 H70 Z' }
-	] as const;
 
 	/** Builds an annular sector path and its label midpoint for any degree span. */
 	function buildArcGeometry(startDeg: number, endDeg: number) {
@@ -111,7 +102,6 @@
 	let sectionEl: HTMLElement;
 	let svgEl: SVGSVGElement;
 	let titleEl: HTMLElement;
-	let isMobileView = $state(false);
 
 	let normalizedArchetypes = $derived(
 		archetypes.map((entry) =>
@@ -127,7 +117,52 @@
 			})
 			.filter((s): s is (typeof SLICES)[number] & { percentage?: number } => Boolean(s))
 	);
-	let targetCards = $derived(isMobileView ? TARGET_CARDS_MOBILE : TARGET_CARDS_DESKTOP);
+	let hasPercentages = $derived(
+		activeSlices.length === 2 && activeSlices.every((s) => s.percentage != null)
+	);
+
+	function parseHex(hex: string): [number, number, number] | null {
+		const clean = hex.trim().replace('#', '');
+		if (clean.length !== 6) return null;
+		const r = parseInt(clean.slice(0, 2), 16);
+		const g = parseInt(clean.slice(2, 4), 16);
+		const b = parseInt(clean.slice(4, 6), 16);
+		return Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b) ? null : [r, g, b];
+	}
+
+	function isLightHex(hex: string): boolean {
+		const rgb = parseHex(hex);
+		if (!rgb) return false;
+		return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255 > 0.58;
+	}
+
+	/** Picks the strongest non-neutral brand color (preferring primary, then accent). */
+	let dominantBg = $derived.by(() => {
+		const candidates = colors.filter((c) => {
+			const rgb = parseHex(c.value);
+			if (!rgb) return false;
+			const chroma = Math.max(...rgb) - Math.min(...rgb);
+			const lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+			return chroma > 25 && lum > 0.04 && lum < 0.82;
+		});
+		const primary = candidates.find((c) => c.role === 'primary');
+		if (primary) return primary.value;
+		const accentMatch = candidates.find((c) => c.role === 'accent');
+		return accentMatch?.value ?? candidates[0]?.value ?? accent;
+	});
+
+	let dominantIsLight = $derived(isLightHex(dominantBg));
+
+	let dominantIndex = $derived.by(() => {
+		if (!hasPercentages || activeSlices.length < 2) return 0;
+		return (activeSlices[1]?.percentage ?? 0) > (activeSlices[0]?.percentage ?? 0) ? 1 : 0;
+	});
+
+	function panelBasis(index: number): number {
+		if (!hasPercentages) return 50;
+		const pct = activeSlices[index]?.percentage ?? 50;
+		return Math.max(15, Math.min(85, pct));
+	}
 
 	onMount(() => {
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -142,20 +177,19 @@
 			},
 			(context) => {
 				const { isMobile } = context.conditions as { isDesktop: boolean; isMobile: boolean };
-				isMobileView = isMobile;
-				const targets = isMobile ? TARGET_CARDS_MOBILE : TARGET_CARDS_DESKTOP;
 
 				const allGroups = Array.from(svgEl.querySelectorAll<SVGGElement>('.slice-group'));
 				const inactiveGroups = allGroups.filter((g) => g.dataset.active !== 'true');
 				const activeGroups = activeIds
 					.map((id) => allGroups.find((g) => g.dataset.id === id))
 					.filter((g): g is SVGGElement => Boolean(g));
-				const cardContents = Array.from(
-					svgEl.querySelectorAll<SVGForeignObjectElement>('.card-content')
+				const splitPanels = Array.from(
+					sectionEl.querySelectorAll<HTMLElement>('.split-panel')
+				);
+				const splitContents = Array.from(
+					sectionEl.querySelectorAll<HTMLElement>('.split-content')
 				);
 
-				const hasPercentages =
-					activeSlices.length === 2 && activeSlices.every((s) => s.percentage != null);
 				const proportionalArcs = hasPercentages
 					? (() => {
 							const p0 = Math.max(0, Math.min(100, activeSlices[0].percentage ?? 50));
@@ -170,31 +204,32 @@
 
 				if (reducedMotion) {
 					gsap.set(titleEl, { opacity: 0 });
-					gsap.set(inactiveGroups, { opacity: 0 });
-					activeGroups.forEach((g, i) => {
-						const target = targets[i];
-						if (!target) return;
-						const wedge = g.querySelector<SVGPathElement>('.slice-wedge');
-						const label = g.querySelector<SVGGElement>('.slice-label');
-						gsap.set(g, { opacity: 1 });
-						if (wedge) {
-							wedge.setAttribute('d', target.d);
-							gsap.set(wedge, { stroke: accent, strokeWidth: 1.5 });
-						}
-						if (label) gsap.set(label, { opacity: 0 });
-					});
-					gsap.set(cardContents, { opacity: 1 });
+					gsap.set(svgEl, { opacity: 0 });
+					gsap.set(splitPanels, { opacity: 1 });
+					gsap.set(splitContents, { opacity: 1, x: 0, y: 0 });
 					return;
 				}
 
+				gsap.set(svgEl, {
+					scale: 1,
+					opacity: 1,
+					transformOrigin: 'center center'
+				});
 				gsap.set(allGroups, {
 					opacity: 0,
 					scale: 0.92,
 					svgOrigin: `${CX} ${CY}`
 				});
 				gsap.set(titleEl, { opacity: 0, y: 20, scale: 0.96 });
-				gsap.set(cardContents, { opacity: 0, y: 8 });
 				gsap.set(pctLabels, { opacity: 0 });
+				gsap.set(splitPanels, { opacity: 0, pointerEvents: 'none' });
+				splitContents.forEach((el, i) => {
+					gsap.set(el, {
+						opacity: 0,
+						x: isMobile ? 0 : i === 0 ? -24 : 24,
+						y: isMobile ? (i === 0 ? -20 : 20) : 0
+					});
+				});
 
 				const tl = gsap.timeline({
 					scrollTrigger: {
@@ -312,72 +347,56 @@
 					tl.addLabel('cards', 'focus');
 				}
 
-				// 4. Active slices morph into rectangular cards
-				activeGroups.forEach((g, i) => {
-					const target = targets[i];
-					if (!target) return;
-					const wedge = g.querySelector<SVGPathElement>('.slice-wedge');
-					const label = g.querySelector<SVGGElement>('.slice-label');
-					const lx = Number(g.dataset.lx ?? CX);
-					const ly = Number(g.dataset.ly ?? CY);
+				// 4. Donut expands out as full-viewport proportional split panels reveal around the center seam
+				if (!proportionalArcs) {
+					tl.to(
+						activeGroups,
+						{
+							opacity: 1,
+							duration: 0.45,
+							ease: 'power2.out'
+						},
+						'cards'
+					);
+				}
 
-					if (!proportionalArcs) {
-						tl.to(
-							g,
-							{
-								opacity: 1,
-								duration: 0.55,
-								ease: 'power2.out'
-							},
-							'cards'
-						);
-					}
-
-					if (wedge) {
-						tl.to(
-							wedge,
-							{
-								morphSVG: { shape: target.d, shapeIndex: 'auto' },
-								stroke: accent,
-								strokeWidth: 1.5,
-								duration: 1.05,
-								ease: 'power3.inOut'
-							},
-							proportionalArcs ? 'cards' : 'cards+=0.15'
-						);
-					}
-
-					// Glide slice label toward the top area of its card and crossfade into the full card layout
-					if (label) {
-						tl.to(
-							label,
-							{
-								x: target.x + target.w / 2 - lx,
-								y: target.y + 42 - ly,
-								opacity: 0,
-								svgOrigin: `${lx} ${ly}`,
-								duration: 0.7,
-								ease: 'power2.inOut'
-							},
-							proportionalArcs ? 'cards' : 'cards+=0.15'
-						);
-					}
-				});
-
-				// Reveal top-aligned card header (number + title) and archetype summary inside morphed cards
 				tl.to(
-					cardContents,
+					svgEl,
 					{
-						opacity: 1,
-						y: 0,
-						duration: 0.55,
-						ease: 'power2.out'
+						scale: 2.3,
+						opacity: 0,
+						duration: 0.85,
+						ease: 'power3.inOut'
 					},
-					proportionalArcs ? 'cards+=0.55' : 'cards+=0.7'
+					'cards'
 				);
 
-				// 5. Hold on the two cards before releasing scroll
-				tl.to({}, { duration: 0.65 });
+				tl.to(
+					splitPanels,
+					{
+						opacity: 1,
+						pointerEvents: 'auto',
+						duration: 0.65,
+						ease: 'power2.out'
+					},
+					'cards+=0.2'
+				);
+
+				tl.to(
+					splitContents,
+					{
+						opacity: 1,
+						x: 0,
+						y: 0,
+						duration: 0.65,
+						stagger: 0.08,
+						ease: 'power3.out'
+					},
+					'cards+=0.35'
+				);
+
+				// 5. Hold on the full-screen split before releasing scroll
+				tl.to({}, { duration: 0.7 });
 			},
 			sectionEl
 		);
@@ -390,7 +409,7 @@
 
 <section
 	bind:this={sectionEl}
-	class="relative flex h-dvh w-full items-center justify-center overflow-hidden bg-transparent px-4 sm:px-10"
+	class="relative flex h-dvh w-full items-center justify-center overflow-hidden bg-transparent px-2 sm:px-10"
 >
 	<h2
 		bind:this={titleEl}
@@ -402,7 +421,7 @@
 	<svg
 		bind:this={svgEl}
 		viewBox="0 0 640 560"
-		class="h-auto max-h-[88dvh] w-full max-w-3xl overflow-visible"
+		class="h-auto max-h-[92dvh] w-full max-w-3xl overflow-visible sm:max-h-[88dvh]"
 		aria-label={isPt ? 'Arquétipos da marca' : 'Brand archetypes'}
 	>
 		<g id="inactive-layer">
@@ -540,50 +559,83 @@
 			{/each}
 		</g>
 
-		<!-- Top-aligned card header + summary inside each morphed rectangular card -->
-		<g id="card-content-layer" class="pointer-events-none">
-			{#each activeSlices as item, i (item.id)}
-				{@const card = targetCards[i]}
-				{@const Icon = ARCHETYPE_ICONS[item.id]}
-				{#if card}
-					<foreignObject x={card.x} y={card.y} width={card.w} height={card.h} class="card-content">
-						<div class="flex h-full w-full flex-col justify-between p-7 sm:p-6">
-							<div class="flex items-start justify-between gap-3">
-								<div class="flex flex-col gap-2">
-									<span
-										class="font-mono text-[18px] tracking-widest uppercase sm:text-[11px]"
-										style="color: {accent};"
-									>
-										{item.num}{item.percentage != null ? ` · ${item.percentage}%` : ''}
-									</span>
-									<h3 class="text-[30px] leading-tight font-semibold tracking-tight text-white sm:text-[21px]">
-										{isPt ? item.pt : item.en}
-									</h3>
-								</div>
-
-								{#if Icon}
-									<div class="shrink-0 pt-1" style="color: {accent};">
-										<Icon class="h-9 w-9 sm:h-6 sm:w-6" strokeWidth={1.6} />
-									</div>
-								{/if}
-							</div>
-
-							<div class="flex flex-col gap-3">
-								{#if item.percentage != null}
-									{@const pct = Math.max(0, Math.min(100, item.percentage))}
-									<div class="h-0.5 w-full bg-white/10">
-										<div class="h-full" style="width: {pct}%; background-color: {accent};"></div>
-									</div>
-								{/if}
-
-								<p class="text-[22px] leading-relaxed text-neutral-400 sm:text-[13px]">
-									{isPt ? item.summaryPt : item.summaryEn}
-								</p>
-							</div>
-						</div>
-					</foreignObject>
-				{/if}
-			{/each}
-		</g>
+		<!-- Full-viewport proportional split panels anchored to the center seam -->
 	</svg>
+
+	<div class="pointer-events-none absolute inset-0 z-10 flex h-full w-full flex-col sm:flex-row">
+		{#each activeSlices as item, i (item.id)}
+			{@const Icon = ARCHETYPE_ICONS[item.id]}
+			{@const basis = panelBasis(i)}
+			{@const isFirst = i === 0}
+			{@const isDominant = i === dominantIndex}
+			{@const fgAccent = isDominant ? (dominantIsLight ? '#111111' : '#ffffff') : accent}
+			<div
+				role="region"
+				aria-label={isPt ? item.pt : item.en}
+				onmouseenter={() => (cursorText.value = (isPt ? item.pt : item.en).toUpperCase())}
+				onmouseleave={() => (cursorText.value = 'DRAVV')}
+				style="flex-basis: {basis}%; {isDominant ? `background-color: ${dominantBg};` : ''}"
+				class="split-panel flex min-h-0 min-w-0 flex-none flex-col overflow-hidden px-6 lg:cursor-none {isDominant
+					? ''
+					: 'bg-[#0f0f0f]'} {isFirst
+					? 'items-center justify-end border-b border-white/10 pb-5 text-center sm:items-end sm:justify-center sm:border-r sm:border-b-0 sm:pr-12 sm:pb-0 sm:pl-8 sm:text-right md:pr-16'
+					: 'items-center justify-start pt-5 text-center sm:items-start sm:justify-center sm:pt-0 sm:pr-8 sm:pl-12 sm:text-left md:pl-16'}"
+			>
+				<div
+					class="split-content flex max-w-md flex-col gap-2 sm:gap-4 {isFirst
+						? 'items-center sm:items-end'
+						: 'items-center sm:items-start'}"
+				>
+					<div
+						class="flex items-center gap-3 sm:gap-4 {isFirst
+							? 'flex-row sm:flex-row-reverse'
+							: 'flex-row'}"
+					>
+						{#if Icon}
+							<div class="shrink-0" style="color: {fgAccent};">
+								<Icon class="h-10 w-10 sm:h-12 sm:w-12" strokeWidth={1.5} />
+							</div>
+						{/if}
+
+						<div class="flex flex-col">
+							<span
+								class="font-mono text-xs tracking-[0.2em] uppercase"
+								style="color: {fgAccent};"
+							>
+								{item.num}
+							</span>
+							{#if item.percentage != null}
+								<span
+									class="font-mono text-3xl leading-none font-bold tracking-tight sm:text-5xl"
+									style="color: {fgAccent};"
+								>
+									{item.percentage}%
+								</span>
+							{/if}
+						</div>
+					</div>
+
+					<h3
+						class="text-2xl leading-tight font-semibold tracking-tight sm:text-3xl md:text-4xl {isDominant
+							? dominantIsLight
+								? 'text-black'
+								: 'text-white'
+							: 'text-white'}"
+					>
+						{isPt ? item.pt : item.en}
+					</h3>
+
+					<p
+						class="max-w-sm text-sm leading-relaxed sm:text-base {isDominant
+							? dominantIsLight
+								? 'text-black/75'
+								: 'text-white/80'
+							: 'text-neutral-400'}"
+					>
+						{isPt ? item.summaryPt : item.summaryEn}
+					</p>
+				</div>
+			</div>
+		{/each}
+	</div>
 </section>

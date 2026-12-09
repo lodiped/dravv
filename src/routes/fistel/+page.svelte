@@ -352,7 +352,7 @@
 	<Colors colors={brand.colors} />
 
 	<!-- Archetypes -->
-	<Archetypes archetypes={brand.archetypes} accent={brand.accent} />
+	<Archetypes archetypes={brand.archetypes} accent={brand.accent} colors={brand.colors} />
 
 	<!-- Typography -->
 	<div

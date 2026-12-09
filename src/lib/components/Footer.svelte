@@ -11,7 +11,7 @@
 			onmouseenter={() => (cursorText.value = gotoText)}
 			onmouseleave={() => (cursorText.value = 'DRAVV')}
 			class="cursor-none hover:text-[#111111]"
-			href="https://instagram.com/dravv.studio">Instagram</a
+			href="https://instagram.com/dravv.studio">Insta</a
 		>
 		<a
 			onmouseenter={() => (cursorText.value = sendText)}

@@ -136,10 +136,24 @@
 			colorSectionEl
 		);
 
+		let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+		const ro = new ResizeObserver(() => {
+			if (refreshTimer) clearTimeout(refreshTimer);
+			refreshTimer = setTimeout(() => {
+				requestAnimationFrame(() => {
+					ScrollTrigger.sort();
+					ScrollTrigger.refresh();
+				});
+			}, 120);
+		});
+		ro.observe(colorSectionEl);
+
 		ScrollTrigger.sort();
 		ScrollTrigger.refresh();
 
 		return () => {
+			if (refreshTimer) clearTimeout(refreshTimer);
+			ro.disconnect();
 			mm.revert();
 		};
 	});

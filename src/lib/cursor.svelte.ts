@@ -1,1 +1,1 @@
-export const cursorText = $state({ value: 'DRAVV' });
+export const cursorText = $state({ value: 'DRAVV', hidden: false });

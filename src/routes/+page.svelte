@@ -24,11 +24,7 @@
 		src={Sapo}
 		alt=""
 	/>
-	<img
-		class="pointer-events-none z-1 w-full max-w-[1623px] drop-shadow-xl"
-		src={Dravv}
-		alt="Logo Estúdio DRAVV"
-	/>
+	<img class="pointer-events-none z-1 w-full max-w-[1623px]" src={Dravv} alt="Logo Estúdio DRAVV" />
 	<p>Branding, {catchText} & Web Design</p>
 </div>
 

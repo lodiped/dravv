@@ -15,12 +15,13 @@
 
 	afterNavigate(() => {
 		cursorText.value = 'DRAVV';
+		cursorText.hidden = false;
 	});
 </script>
 
 <svelte:window onmousemove={handleMouseMove} />
 
-{#if visible}
+{#if visible && !cursorText.hidden}
 	<div
 		class="pointer-events-none fixed z-9999 hidden text-xs font-bold whitespace-nowrap text-white mix-blend-difference drop-shadow-[0_1px_1px_rgba(0,0,0,0.25)] lg:flex"
 		style="left: {x - 4}px; top: {y - 4}px;"

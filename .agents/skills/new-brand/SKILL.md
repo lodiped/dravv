@@ -30,11 +30,14 @@ Never invent placeholder blocks or fake data for sections the user hasn't provid
 | **Hero MorphSVG** | Primary `.svg` logo exists in `static/brand/<slug>/` | Scroll-scrubbed & pinned GSAP `MorphSVGPlugin` (`$lib/assets/dravvlogo.svg?raw` → brand SVG) + background transition from `#ebebeb` to a dark brand surface (`ROVARO_DARK_BG` / primary dark color with strong contrast for the logo and white text). |
 | **Story** | User provides narrative/story text | `brand.story` (`heading` + `text` in `pt`/`en`), revealed with `use:animateOnScroll`. |
 | **Logos** | Logo file(s) exist in `static/brand/<slug>/` | `<Logos logos={brand.logos} accent={brand.accent} />` wrapped in `.scroll-hidden` + `use:animateOnScroll`. |
+| **Applications** | Logo variations exist in `static/brand/<slug>/aplic/` | `<Applications applications={brand.applications} colors={brand.colors} accent={brand.accent} />` (GSAP staggered grid that automatically picks the highest-contrast background color from `brand.colors` for each SVG). |
+| **Mockups** | Mockup images exist in `static/brand/<slug>/mockup/` | `<Mockups mockups={brand.mockups} accent={brand.accent} />` (GSAP pinned horizontal scroll gallery with scale/depth transitions and live progress). |
 | **Patterns** | Pattern image(s) exist in `static/brand/<slug>/` | `<Patterns patterns={brand.patterns} accent={brand.accent} />`. |
 | **Colors** | User provides palette colors | `<Colors colors={brand.colors} />` (full-height pinned GSAP `.color-stripe` choreography with click-to-copy HEX/Pantone and contrast switching). |
-| **Archetypes** | User provides brand archetypes | `<Archetypes archetypes={brand.archetypes} accent={brand.accent} />`. Use `[{ id, percentage }]` when weights are provided (e.g. `70` / `30`), or plain `string[]` IDs as fallback when no percentages are given. |
+| **Archetypes** | User provides brand archetypes | `<Archetypes archetypes={brand.archetypes} accent={brand.accent} colors={brand.colors} />`. Use `[{ id, percentage }]` when weights are provided (e.g. `70` / `30`), or plain `string[]` IDs as fallback when no percentages are given. |
 | **Typography** | User provides font files or CDN links | Isolate fonts per `.agents/rules/brand-fonts.md` (`src/routes/<slug>/fonts.css` or `<svelte:head>` link), then render `<Typography fonts={brand.typography} accent={brand.accent} />`. |
 | **Cheatsheet PDF** | Always safe to include at the bottom | `<CheatsheetButton {brand} />` (`cheatsheet.ts` automatically skips empty sections). |
+| **Brand Footer** | Always include at the end of the page | `<BrandFooter logoSrc={brand.logos[0]?.src} brandName={brand.name} accent={brand.accent} />` (full-viewport centered `LOGO \| DRAVV` lockup with resize-aware viewport height). |
 
 ## 3. Files to Create or Update
 

@@ -43,7 +43,39 @@
 			"pantone": "Pantone 729 C"
 		}
 	],
-	"typography": [],
+	"typography": [
+		{
+			"name": "New Science",
+			"role": { "pt": "Títulos & Identidade", "en": "Headings & Identity" },
+			"classification": "Sans-Serif",
+			"fontFamily": "\"new-science\", sans-serif",
+			"weights": [
+				{ "label": "Regular", "value": 400 },
+				{ "label": "Bold", "value": 700 }
+			],
+			"sample": {
+				"pt": "Rovaro Steak & Burger · Onde a sua experiência é o que conta.",
+				"en": "Rovaro Steak & Burger · Where your experience is what counts."
+			}
+		},
+		{
+			"name": "Inter",
+			"role": { "pt": "Fonte Secundária", "en": "Secondary Font" },
+			"classification": "Neo-Grotesque Sans-Serif",
+			"fontFamily": "'Inter', sans-serif",
+			"weights": [
+				{ "label": "Light", "value": 300 },
+				{ "label": "Regular", "value": 400 },
+				{ "label": "Medium", "value": 500 },
+				{ "label": "SemiBold", "value": 600 },
+				{ "label": "Bold", "value": 700 }
+			],
+			"sample": {
+				"pt": "Leitura limpa e versátil para cardápios, interface e materiais de apoio.",
+				"en": "Clean, versatile reading for menus, UI, and supporting materials."
+			}
+		}
+	],
 	"logos": [
 		{
 			"id": "rovaro-primary",
@@ -52,6 +84,63 @@
 			"surface": "dark",
 			"downloads": [{ "label": "SVG", "href": "/brand/rovaro/Logo 1.svg" }]
 		}
+	],
+	"applications": [
+		{
+			"id": "rovaro-aplic-1",
+			"src": "/brand/rovaro/aplic/Logo 1.svg",
+			"backgroundColor": "#8A3B34"
+		},
+		{
+			"id": "rovaro-aplic-2",
+			"src": "/brand/rovaro/aplic/Logo 1.svg",
+			"backgroundColor": "#292624"
+		},
+		{
+			"id": "rovaro-aplic-3",
+			"src": "/brand/rovaro/aplic/Logo 2.svg",
+			"backgroundColor": "#F0E1C9"
+		},
+		{
+			"id": "rovaro-aplic-4",
+			"src": "/brand/rovaro/aplic/Logo 5.svg",
+			"backgroundColor": "#F0E1C9"
+		},
+		{
+			"id": "rovaro-aplic-5",
+			"src": "/brand/rovaro/aplic/Logo 1.svg",
+			"backgroundColor": "#F0E1C9",
+			"logoColor": "#E68044",
+			"subtextColor": "#8A3B34"
+		},
+		{
+			"id": "rovaro-aplic-6",
+			"src": "/brand/rovaro/aplic/Logo 3.svg",
+			"backgroundColor": "#E68044"
+		},
+		{
+			"id": "rovaro-aplic-7",
+			"src": "/brand/rovaro/aplic/Logo 4.svg",
+			"backgroundColor": "#E68044"
+		},
+		{
+			"id": "rovaro-aplic-8",
+			"src": "/brand/rovaro/aplic/Logo 4.svg",
+			"backgroundColor": "#B98153"
+		},
+		{
+			"id": "rovaro-aplic-9",
+			"src": "/brand/rovaro/aplic/Logo 3.svg",
+			"backgroundColor": "#B98153"
+		}
+	],
+	"mockups": [
+		{ "id": "rovaro-mockup-1", "src": "/brand/rovaro/mockup/1.png" },
+		{ "id": "rovaro-mockup-2", "src": "/brand/rovaro/mockup/2.png" },
+		{ "id": "rovaro-mockup-3", "src": "/brand/rovaro/mockup/3.png" },
+		{ "id": "rovaro-mockup-5", "src": "/brand/rovaro/mockup/5.png" },
+		{ "id": "rovaro-mockup-6", "src": "/brand/rovaro/mockup/6.png" },
+		{ "id": "rovaro-mockup-7", "src": "/brand/rovaro/mockup/7.png" }
 	],
 	"archetypes": [
 		{ "id": "everyman", "percentage": 70 },

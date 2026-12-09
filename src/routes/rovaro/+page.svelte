@@ -4,10 +4,13 @@
 	import gsap from 'gsap';
 	import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
-	import Logos from '$lib/components/brand/Logos.svelte';
+	import Applications from '$lib/components/brand/Applications.svelte';
+	import Mockups from '$lib/components/brand/Mockups.svelte';
 	import Colors from '$lib/components/brand/Colors.svelte';
 	import Archetypes from '$lib/components/brand/Archetypes.svelte';
+	import Typography from '$lib/components/brand/Typography.svelte';
 	import CheatsheetButton from '$lib/components/brand/CheatsheetButton.svelte';
+	import BrandFooter from '$lib/components/brand/BrandFooter.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { checkLang, lang } from '$lib/lang.svelte';
@@ -56,9 +59,9 @@
 			classFills[match[1]] = match[2];
 		}
 
-		const gradients = Array.from(
-			rootSvg.querySelectorAll('linearGradient, radialGradient')
-		).map((g) => g.cloneNode(true) as Element);
+		const gradients = Array.from(rootSvg.querySelectorAll('linearGradient, radialGradient')).map(
+			(g) => g.cloneNode(true) as Element
+		);
 
 		const tempHost = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 		tempHost.style.position = 'absolute';
@@ -206,7 +209,13 @@
 						end: '+=180%',
 						pin: true,
 						scrub: 0.5,
-						anticipatePin: 1
+						anticipatePin: 1,
+						snap: {
+							snapTo: (value: number) => (value >= 0.25 && value < 0.98 ? 0.85 : value),
+							duration: { min: 0.25, max: 0.5 },
+							delay: 0.04,
+							ease: 'power2.out'
+						}
 					},
 					defaults: { ease: 'power3.inOut' }
 				});
@@ -329,14 +338,20 @@
 
 <svelte:head>
 	<title>{brand.name}</title>
+	<link rel="stylesheet" href="https://use.typekit.net/mnz2hhy.css" />
+	<link
+		rel="stylesheet"
+		href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+	/>
 </svelte:head>
 
-<main bind:this={mainEl} class="relative min-h-dvh w-full overflow-x-clip bg-[#ebebeb] text-white">
+<main
+	bind:this={mainEl}
+	style="font-family: {brand.typography[0]?.fontFamily};"
+	class="relative min-h-dvh w-full overflow-x-clip bg-[#ebebeb] text-white"
+>
 	<!-- Hero + GSAP Scroll-Scrubbed MorphSVG Stage -->
-	<section
-		bind:this={stageEl}
-		class="flex h-dvh w-full flex-col items-center justify-center px-6"
-	>
+	<section bind:this={stageEl} class="flex h-dvh w-full flex-col items-center justify-center px-6">
 		<svg
 			bind:this={svgEl}
 			viewBox="0 0 111.04 53.01"
@@ -350,33 +365,41 @@
 	</section>
 
 	<!-- Brand Story -->
-	<section class="mx-auto flex max-w-2xl flex-col gap-10 px-6 py-24 text-[#F0E1C9]">
+	<section class="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-24 text-[#F0E1C9]">
 		<header class="flex flex-col gap-3">
 			<span class="font-mono text-[11px] font-medium tracking-[0.22em] text-[#E68044] uppercase">
 				Rovaro Steak &amp; Burger
 			</span>
-			<h2 class="text-2xl leading-tight font-semibold tracking-tight sm:text-4xl">
+			<h2
+				class="text-2xl leading-tight font-semibold tracking-tight sm:text-4xl"
+				style="font-family: {brand.typography[0]?.fontFamily};"
+			>
 				Onde a sua experiência é o que conta!
 			</h2>
 		</header>
 
-		<div class="flex flex-col gap-6 text-base leading-relaxed text-[#F0E1C9]/80 sm:text-lg">
+		<div
+			class="flex flex-col gap-6 text-base leading-relaxed text-[#F0E1C9]/80 sm:text-lg"
+			style="font-family: {brand.typography[1]?.fontFamily ?? "'Inter', sans-serif"};"
+		>
 			<p>
-				A Rovaro nasce de um desejo de Cintia e Júnior: proporcionar a Colombo um espaço gastronômico
-				que reúna boa comida, um ambiente familiar e experiências agradáveis. Um lugar onde pratos e
-				lanches de qualidade sejam também um convite para reunir pessoas e compartilhar bons momentos.
+				A Rovaro nasce de um desejo de Cintia e Júnior: proporcionar a Colombo um espaço
+				gastronômico que reúna boa comida, um ambiente familiar e experiências agradáveis. Um lugar
+				onde pratos e lanches de qualidade sejam também um convite para reunir pessoas e
+				compartilhar bons momentos.
 			</p>
 
 			<p>
-				A construção da marca partiu justamente desse propósito. Apesar de trazer um nome diferenciado,
-				a identidade visual precisava traduzir o acolhimento, a qualidade e a proposta de preço justo
-				que nortearam nossas conversas desde o início.
+				A construção da marca partiu justamente desse propósito. Apesar de trazer um nome
+				diferenciado, a identidade visual precisava traduzir o acolhimento, a qualidade e a proposta
+				de preço justo que nortearam nossas conversas desde o início.
 			</p>
 
 			<p>
 				Chegamos, então, a uma identidade com uma tipografia marcante, capaz de transmitir
 				credibilidade, personalidade e qualidade, sem perder a proximidade com o consumidor. Uma
-				marca com presença, mas que não intimida. Pelo contrário, convida todos a se sentirem em casa.
+				marca com presença, mas que não intimida. Pelo contrário, convida todos a se sentirem em
+				casa.
 			</p>
 		</div>
 
@@ -389,7 +412,10 @@
 			></svg>
 		</div>
 
-		<div class="flex flex-col gap-6 text-base leading-relaxed text-[#F0E1C9]/80 sm:text-lg">
+		<div
+			class="flex flex-col gap-6 text-base leading-relaxed text-[#F0E1C9]/80 sm:text-lg"
+			style="font-family: {brand.typography[1]?.fontFamily ?? "'Inter', sans-serif"};"
+		>
 			<p>
 				Em sua construção visual, incorporamos elementos que fazem referência aos dois principais
 				universos gastronômicos da Rovaro. A faca, posicionada abaixo das letras “OV”, remete à
@@ -409,9 +435,26 @@
 		</p>
 	</section>
 
-	<!-- Logos -->
+	<!-- Colors -->
+	<Colors colors={brand.colors} />
+
+	<!-- Applications -->
+	<Applications
+		applications={brand.applications}
+		colors={brand.colors}
+		accent={brand.accent}
+		downloadAllHref="/brand/rovaro/download/rovaro-logos.zip"
+	/>
+
+	<!-- Mockups -->
+	<Mockups mockups={brand.mockups} accent={brand.accent} />
+
+	<!-- Archetypes -->
+	<Archetypes archetypes={brand.archetypes} accent={brand.accent} colors={brand.colors} />
+
+	<!-- Typography -->
 	<div
-		class="scroll-hidden w-full px-6 md:px-12"
+		class="scroll-hidden w-full px-6 py-24 md:px-12"
 		use:animateOnScroll={{
 			visibleClass: 'is-visible',
 			once: true,
@@ -419,16 +462,19 @@
 			threshold: 0.15
 		}}
 	>
-		<Logos logos={brand.logos} accent={brand.accent} />
+		<Typography fonts={brand.typography} accent={brand.accent} />
 	</div>
 
-	<!-- Colors -->
-	<Colors colors={brand.colors} />
-
-	<!-- Archetypes -->
-	<Archetypes archetypes={brand.archetypes} accent={brand.accent} />
-
-	<div class="flex w-full justify-center pb-24">
+	<!-- <div class="flex w-full justify-center pb-24">
 		<CheatsheetButton {brand} />
-	</div>
+	</div> -->
+
+	<img
+		src={asset('/brand/rovaro/footer.png')}
+		alt="Rovaro"
+		loading="lazy"
+		class="block h-auto w-full"
+	/>
+
+	<BrandFooter logoSrc={brand.logos[0]?.src} brandName={brand.name} accent={brand.accent} />
 </main>

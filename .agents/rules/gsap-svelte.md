@@ -21,8 +21,10 @@ When writing or editing GSAP animations in `.svelte` components:
    - Prefer `gsap.timeline({ defaults: { ease: 'power3.out' } })` for choreographed reveals.
    - Animate GPU-composited properties (`transform` / `x`, `y`, `scale`, `rotation`, `opacity`, `clipPath`, `strokeDashoffset`) rather than layout properties (`width`, `height`, `top`, `left`).
 
-4. **Do not fight Svelte reactivity**
+4. **Do not fight Svelte reactivity (`$state` for `bind:this`)**
+   - Declare DOM refs used with `bind:this` as `let el = $state<HTMLElement | null>(null)` whenever they live inside conditional `{#if ...}` blocks or are read inside `$effect` / `$derived`. Plain `let el: HTMLElement;` triggers `non_reactive_update` warnings and won't re-run `$effect` when conditional elements mount/unmount.
    - Keep GSAP-animated attributes separate from Svelte reactive bindings (`bind:...`, conditional `{#if}` toggles on the same node during an active tween).
 
 5. **Accessibility**
    - Respect `window.matchMedia('(prefers-reduced-motion: reduce)')` (skip or shorten non-essential entrance animations when reduced motion is enabled).
+   - For modal backdrops, handle `if (e.target === e.currentTarget) closeModal()` on the outer `role="dialog"` container rather than attaching `onclick`/`onkeydown` to a non-interactive `role="document"` element (`a11y_no_noninteractive_element_interactions`).
