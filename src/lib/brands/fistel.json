@@ -115,11 +115,53 @@
 			"downloads": [{ "label": "SVG", "href": "/brand/fistel/logo.svg" }]
 		}
 	],
+	"applications": [
+		{
+			"id": "fistel-aplic-1",
+			"src": "/brand/fistel/aplic/Ativo 1.svg",
+			"backgroundColor": "#EBEBEB"
+		},
+		{
+			"id": "fistel-aplic-2",
+			"src": "/brand/fistel/aplic/Ativo 4.svg",
+			"backgroundColor": "#98A4AE"
+		},
+		{
+			"id": "fistel-aplic-3",
+			"src": "/brand/fistel/aplic/Ativo 7.svg",
+			"backgroundColor": "#98A4AE"
+		},
+		{
+			"id": "fistel-aplic-4",
+			"src": "/brand/fistel/aplic/Ativo 4.svg",
+			"backgroundColor": "#4698CB"
+		},
+		{
+			"id": "fistel-aplic-5",
+			"src": "/brand/fistel/aplic/Ativo 2.svg",
+			"backgroundColor": "#4698CB"
+		},
+		{
+			"id": "fistel-aplic-6",
+			"src": "/brand/fistel/aplic/Ativo 4.svg",
+			"backgroundColor": "#DC6B2F"
+		},
+		{
+			"id": "fistel-aplic-7",
+			"src": "/brand/fistel/aplic/Ativo 3.svg",
+			"backgroundColor": "#0C2340"
+		},
+		{
+			"id": "fistel-aplic-8",
+			"src": "/brand/fistel/aplic/Ativo 3.svg",
+			"backgroundColor": "#101820"
+		}
+	],
 	"patterns": [
 		{
 			"id": "fistel-pattern-dark",
 			"name": { "pt": "Pattern Escuro", "en": "Dark Pattern" },
-			"src": "/brand/fistel/patern-dark.png",
+			"src": "/brand/fistel/pattern/patern-dark.png",
 			"tile": false,
 			"surface": "dark",
 			"backgroundColor": "#101820"
@@ -127,7 +169,7 @@
 		{
 			"id": "fistel-pattern-light",
 			"name": { "pt": "Pattern Claro", "en": "Light Pattern" },
-			"src": "/brand/fistel/pattern-light.png",
+			"src": "/brand/fistel/pattern/pattern-light.png",
 			"tile": false,
 			"surface": "light",
 			"backgroundColor": "#EBEBEB"

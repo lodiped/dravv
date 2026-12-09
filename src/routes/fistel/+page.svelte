@@ -4,12 +4,13 @@
 	import gsap from 'gsap';
 	import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
-	import Typography from '$lib/components/brand/Typography.svelte';
-	import Logos from '$lib/components/brand/Logos.svelte';
+	import Applications from '$lib/components/brand/Applications.svelte';
 	import Patterns from '$lib/components/brand/Patterns.svelte';
 	import Colors from '$lib/components/brand/Colors.svelte';
 	import Archetypes from '$lib/components/brand/Archetypes.svelte';
+	import Typography from '$lib/components/brand/Typography.svelte';
 	import CheatsheetButton from '$lib/components/brand/CheatsheetButton.svelte';
+	import BrandFooter from '$lib/components/brand/BrandFooter.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { checkLang, lang } from '$lib/lang.svelte';
@@ -21,18 +22,26 @@
 
 	let isPt = $derived(lang.value !== 'en');
 
-	let mainEl: HTMLElement;
-	let stageEl: HTMLElement;
-	let svgEl: SVGSVGElement;
+	let mainEl = $state<HTMLElement | null>(null);
+	let stageEl = $state<HTMLElement | null>(null);
+	let svgEl = $state<SVGSVGElement | null>(null);
 
 	const FISTEL_VIEWBOX = { width: 619.43, height: 130.21 };
+	const FISTEL_DARK_BG = '#0C2340';
+	const FISTEL_LIGHT = '#EBEBEB';
 
+	const headingFont = brand.typography[0]?.fontFamily;
+	const bodyFont = brand.typography[2]?.fontFamily ?? headingFont;
+
+	type ExtractedPath = { d: string; fill: string };
+
+	/** Parses an SVG string into normalized path definitions, gradients, and viewBox bounds. */
 	function extractPaths(svgMarkup: string, defaultFill: string) {
 		const doc = new DOMParser().parseFromString(svgMarkup, 'image/svg+xml');
 		const rootSvg = doc.querySelector('svg');
 		if (!rootSvg) {
 			return {
-				paths: [] as { d: string; fill: string }[],
+				paths: [] as ExtractedPath[],
 				gradients: [] as Element[],
 				width: 100,
 				height: 100
@@ -54,9 +63,9 @@
 			classFills[match[1]] = match[2];
 		}
 
-		const gradients = Array.from(
-			rootSvg.querySelectorAll('linearGradient, radialGradient')
-		).map((g) => g.cloneNode(true) as Element);
+		const gradients = Array.from(rootSvg.querySelectorAll('linearGradient, radialGradient')).map(
+			(g) => g.cloneNode(true) as Element
+		);
 
 		const tempHost = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 		tempHost.style.position = 'absolute';
@@ -71,7 +80,7 @@
 			tempHost.querySelectorAll('rect, circle, ellipse, polygon, polyline')
 		);
 
-		const paths = Array.from(tempHost.querySelectorAll('path')).map((p) => {
+		const paths: ExtractedPath[] = Array.from(tempHost.querySelectorAll('path')).map((p) => {
 			let fill = p.getAttribute('fill') || '';
 			if (!fill) {
 				for (const cls of p.classList) {
@@ -95,6 +104,11 @@
 		checkLang();
 		cursorText.value = 'DRAVV';
 
+		const main = mainEl;
+		const stage = stageEl;
+		const svg = svgEl;
+		if (!main || !stage || !svg) return;
+
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		let morphCtx: gsap.Context | null = null;
 		let cancelled = false;
@@ -103,16 +117,16 @@
 			const res = await fetch(asset('/brand/fistel/logo.svg'));
 			if (!res.ok || cancelled) return;
 			const fistelSvgText = await res.text();
-			if (cancelled || !svgEl) return;
+			if (cancelled) return;
 
 			const dravvData = extractPaths(dravvLogoRaw, '#ffffff');
-			const fistelData = extractPaths(fistelSvgText, '#e9e7e7');
+			const fistelData = extractPaths(fistelSvgText, FISTEL_LIGHT);
 
 			if (dravvData.paths.length === 0 || fistelData.paths.length === 0 || cancelled) return;
 
-			const defsEl = svgEl.querySelector('#morph-defs') as SVGDefsElement | null;
-			const sourceGroup = svgEl.querySelector('#dravv-source') as SVGGElement | null;
-			const extraGroup = svgEl.querySelector('#fistel-extra') as SVGGElement | null;
+			const defsEl = svg.querySelector<SVGDefsElement>('#morph-defs');
+			const sourceGroup = svg.querySelector<SVGGElement>('#dravv-source');
+			const extraGroup = svg.querySelector<SVGGElement>('#fistel-extra');
 			if (!sourceGroup || !extraGroup) return;
 
 			if (defsEl) {
@@ -165,8 +179,7 @@
 
 			morphCtx = gsap.context(() => {
 				if (reducedMotion) {
-					// Reduced motion: display target Fistel paths and dark brand background immediately
-					gsap.set(mainEl, { backgroundColor: '#0C2340' });
+					gsap.set(main, { backgroundColor: FISTEL_DARK_BG });
 					dravvNodes.forEach((node, i) => {
 						const target = pairedTargets[i];
 						node.setAttribute('d', target.d);
@@ -185,25 +198,24 @@
 
 				const morphTl = gsap.timeline({
 					scrollTrigger: {
-						trigger: stageEl,
+						trigger: stage,
 						start: 'top top',
 						end: '+=180%',
 						pin: true,
 						scrub: 0.5,
-						anticipatePin: 1
+						anticipatePin: 1,
+						snap: {
+							snapTo: (value: number) => (value >= 0.25 && value < 0.98 ? 0.85 : value),
+							duration: { min: 0.25, max: 0.5 },
+							delay: 0.04,
+							ease: 'power2.out'
+						}
 					},
 					defaults: { ease: 'power3.inOut' }
 				});
 
-				// Transition page background from semi-light #ebebeb to Fistel's dark navy #0C2340 as logo morphs
-				morphTl.to(
-					mainEl,
-					{
-						backgroundColor: '#0C2340',
-						duration: dur
-					},
-					0
-				);
+				// 1. Transition page background from #ebebeb to Fistel's navy as the logo morphs
+				morphTl.to(main, { backgroundColor: FISTEL_DARK_BG, duration: dur }, 0);
 
 				dravvNodes.forEach((node, i) => {
 					const target = pairedTargets[i];
@@ -226,24 +238,10 @@
 					if (gradMatch && defsEl) {
 						const stops = defsEl.querySelectorAll(`#${CSS.escape(gradMatch[1])} stop`);
 						if (stops.length > 0) {
-							morphTl.to(
-								stops,
-								{
-									stopColor: target.fill,
-									duration: dur
-								},
-								offset
-							);
+							morphTl.to(stops, { stopColor: target.fill, duration: dur }, offset);
 						}
 					} else {
-						morphTl.to(
-							node,
-							{
-								fill: target.fill,
-								duration: dur
-							},
-							offset
-						);
+						morphTl.to(node, { fill: target.fill, duration: dur }, offset);
 					}
 				});
 
@@ -263,7 +261,7 @@
 
 				// Hold briefly with the revealed Fistel logo before scrolling into the next section
 				morphTl.to({}, { duration: 0.5 });
-			}, stageEl);
+			}, stage);
 
 			ScrollTrigger.sort();
 			ScrollTrigger.refresh();
@@ -284,14 +282,11 @@
 
 <main
 	bind:this={mainEl}
-	style="font-family: {brand.typography[2]?.fontFamily ?? brand.typography[0]?.fontFamily};"
+	style:font-family={bodyFont}
 	class="relative min-h-dvh w-full overflow-x-clip bg-[#ebebeb] text-white"
 >
 	<!-- Hero + GSAP Scroll-Scrubbed MorphSVG Stage -->
-	<section
-		bind:this={stageEl}
-		class="flex h-dvh w-full flex-col items-center justify-center px-6"
-	>
+	<section bind:this={stageEl} class="flex h-dvh w-full flex-col items-center justify-center px-6">
 		<svg
 			bind:this={svgEl}
 			viewBox="0 0 619.43 130.21"
@@ -307,49 +302,38 @@
 	<!-- Brand Story -->
 	{#if brand.story}
 		<section
-			class="scroll-hidden flex min-h-[75dvh] w-full items-center justify-center px-6 py-24 md:px-12"
-			use:animateOnScroll={{
-				visibleClass: 'is-visible',
-				once: true,
-				rootMargin: '0px 0px -20% 0px',
-				threshold: 0.2
-			}}
+			class="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-24"
+			style:color={FISTEL_LIGHT}
 		>
-			<div class="mx-auto flex max-w-3xl flex-col gap-6 text-center">
+			<header class="flex flex-col gap-3">
+				<span
+					class="font-mono text-[11px] font-medium tracking-[0.22em] uppercase"
+					style:color={brand.accent}
+				>
+					{brand.name}
+				</span>
 				<h2
-					class="text-2xl leading-tight font-bold tracking-tight text-white sm:text-4xl"
-					style="font-family: {brand.typography[0]?.fontFamily};"
+					class="text-2xl leading-tight font-semibold tracking-tight sm:text-4xl"
+					style:font-family={headingFont}
 				>
 					{isPt ? brand.story.heading.pt : brand.story.heading.en}
 				</h2>
-				<p
-					class="text-base leading-relaxed text-white/75 sm:text-xl"
-					style="font-family: {brand.typography[2]?.fontFamily ?? brand.typography[0]?.fontFamily};"
-				>
-					{isPt ? brand.story.text.pt : brand.story.text.en}
-				</p>
-			</div>
+			</header>
+
+			<p class="text-base leading-relaxed opacity-80 sm:text-lg" style:font-family={bodyFont}>
+				{isPt ? brand.story.text.pt : brand.story.text.en}
+			</p>
 		</section>
 	{/if}
 
-	<!-- Logos -->
-	<div
-		class="scroll-hidden w-full px-6 md:px-12"
-		use:animateOnScroll={{
-			visibleClass: 'is-visible',
-			once: true,
-			rootMargin: '0px 0px -20% 0px',
-			threshold: 0.15
-		}}
-	>
-		<Logos logos={brand.logos} accent={brand.accent} />
-	</div>
-
-	<!-- Patterns — Full-width pinned meet-in-the-middle scroll choreography -->
-	<Patterns patterns={brand.patterns} accent={brand.accent} />
-
 	<!-- Colors -->
 	<Colors colors={brand.colors} />
+
+	<!-- Applications -->
+	<Applications applications={brand.applications} colors={brand.colors} accent={brand.accent} />
+
+	<!-- Patterns -->
+	<Patterns patterns={brand.patterns} accent={brand.accent} />
 
 	<!-- Archetypes -->
 	<Archetypes archetypes={brand.archetypes} accent={brand.accent} colors={brand.colors} />
@@ -370,4 +354,6 @@
 	<div class="flex w-full justify-center pb-24">
 		<CheatsheetButton {brand} />
 	</div>
+
+	<BrandFooter logoSrc={brand.logos[0]?.src} brandName={brand.name} accent={brand.accent} />
 </main>
