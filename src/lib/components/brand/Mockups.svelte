@@ -25,6 +25,20 @@
 	let activeIndex = $state(0);
 	let reducedMotion = $state(false);
 
+	let refreshTimer: ReturnType<typeof setTimeout> | null = null;
+
+	/** Debounced ScrollTrigger refresh, shared by image loads and resizes. */
+	function scheduleRefresh(delay = 150) {
+		if (refreshTimer) clearTimeout(refreshTimer);
+		refreshTimer = setTimeout(() => {
+			refreshTimer = null;
+			requestAnimationFrame(() => {
+				ScrollTrigger.sort();
+				ScrollTrigger.refresh();
+			});
+		}, delay);
+	}
+
 	let selectedIndex = $derived(page.state.mockupIndex ?? null);
 	let selectedMockup = $derived(selectedIndex !== null ? (mockups[selectedIndex] ?? null) : null);
 
@@ -75,20 +89,14 @@
 		reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		if (reducedMotion || !sectionEl || !trackEl || mockups.length <= 1) return;
 
-		let refreshTimer: ReturnType<typeof setTimeout> | null = null;
-		const scheduleRefresh = () => {
-			if (refreshTimer) clearTimeout(refreshTimer);
-			refreshTimer = setTimeout(() => {
-				requestAnimationFrame(() => {
-					ScrollTrigger.sort();
-					ScrollTrigger.refresh();
-				});
-			}, 120);
-		};
+		const section = sectionEl;
+		const track = trackEl;
+		const mm = gsap.matchMedia(section);
+		const slides = Array.from(track.querySelectorAll<HTMLElement>('.mockup-slide'));
 
-		const ctx = gsap.context(() => {
-			const slides = Array.from(trackEl!.querySelectorAll<HTMLElement>('.mockup-slide'));
-			const getScrollDist = () => Math.max(0, trackEl!.scrollWidth - sectionEl!.clientWidth);
+		// Desktop: pinned horizontal scroll, first image flush left, last flush right.
+		mm.add('(min-width: 768px)', () => {
+			const getScrollDist = () => Math.max(0, track.scrollWidth - section.clientWidth);
 
 			function updateFocus(progress: number) {
 				const focusPos = progress * (slides.length - 1);
@@ -103,34 +111,68 @@
 
 			updateFocus(0);
 
-			gsap.to(trackEl, {
+			gsap.to(track, {
 				x: () => -getScrollDist(),
 				ease: 'none',
 				scrollTrigger: {
-					trigger: sectionEl,
+					trigger: section,
 					start: 'top top',
 					end: () => `+=${Math.max(1200, getScrollDist())}`,
 					pin: true,
 					scrub: true,
-					anticipatePin: 1,
 					invalidateOnRefresh: true,
 					onUpdate: (self) => updateFocus(self.progress),
 					onRefresh: (self) => updateFocus(self.progress)
 				}
 			});
-		}, sectionEl);
+		});
 
-		const ro = new ResizeObserver(() => scheduleRefresh());
-		ro.observe(sectionEl);
-		ro.observe(trackEl);
+		// Mobile: normal vertical stack, each image slides in from alternating sides as it enters.
+		mm.add('(max-width: 767px)', () => {
+			slides.forEach((slide, i) => {
+				gsap.fromTo(
+					slide,
+					{ xPercent: i % 2 === 0 ? -70 : 70, opacity: 0, rotate: i % 2 === 0 ? -4 : 4 },
+					{
+						xPercent: 0,
+						opacity: 1,
+						rotate: 0,
+						ease: 'power2.out',
+						scrollTrigger: {
+							trigger: slide,
+							start: 'top bottom',
+							end: 'top 55%',
+							scrub: 0.6
+						}
+					}
+				);
+			});
+		});
+
+		// Re-measure when the track's real size changes (images loading, viewport height changing
+		// their max-height). Only the track is observed: the pinned section gets inline sizes from
+		// ScrollTrigger itself, and observing it caused refresh loops during window resizes.
+		let lastTrackSize = '';
+		const ro = new ResizeObserver(([entry]) => {
+			const size = `${Math.round(entry.contentRect.width)}x${Math.round(entry.contentRect.height)}`;
+			if (size === lastTrackSize) return;
+			lastTrackSize = size;
+			scheduleRefresh();
+		});
+		ro.observe(track);
+
+		// Snap / maximize resizes can land in one jump; refresh once more after the layout settles.
+		const onResize = () => scheduleRefresh(350);
+		window.addEventListener('resize', onResize);
 
 		ScrollTrigger.sort();
 		ScrollTrigger.refresh();
 
 		return () => {
 			if (refreshTimer) clearTimeout(refreshTimer);
+			window.removeEventListener('resize', onResize);
 			ro.disconnect();
-			ctx.revert();
+			mm.revert();
 		};
 	});
 </script>
@@ -138,10 +180,10 @@
 {#if mockups.length > 0}
 	<section
 		bind:this={sectionEl}
-		class="relative flex w-full flex-col justify-center overflow-hidden {reducedMotion ||
+		class="relative flex w-full flex-col justify-center overflow-clip {reducedMotion ||
 		mockups.length <= 1
 			? 'min-h-dvh gap-6 py-4'
-			: 'h-dvh'}"
+			: 'py-16 md:h-dvh md:py-0'}"
 	>
 		<!-- Horizontal track (or static grid when reduced motion / single item) -->
 		{#if reducedMotion || mockups.length <= 1}
@@ -174,7 +216,7 @@
 		{:else}
 			<div
 				bind:this={trackEl}
-				class="flex w-max flex-nowrap items-center px-[3vw] will-change-transform sm:px-[7vw] lg:px-[9vw]"
+				class="flex w-full flex-col gap-10 px-4 md:w-max md:flex-row md:flex-nowrap md:items-center md:gap-0 md:px-0 md:will-change-transform"
 			>
 				{#each mockups as item, idx (item.id)}
 					<button
@@ -182,10 +224,10 @@
 						onclick={() => openModal(idx)}
 						onmouseenter={() => (cursorText.value = isPt ? 'ABRIR' : 'OPEN')}
 						onmouseleave={() => (cursorText.value = 'DRAVV')}
-						class="mockup-slide group relative flex w-auto max-w-[94vw] shrink-0 flex-col items-center text-left sm:max-w-[86vw] lg:max-w-[82vw] lg:cursor-none"
+						class="mockup-slide group relative flex w-full shrink-0 flex-col items-center text-left md:w-auto md:max-w-[86vw] lg:max-w-[82vw] lg:cursor-none"
 					>
 						<div
-							class="w-fit max-w-full overflow-hidden shadow-[0_28px_70px_-22px_rgba(0,0,0,0.6)]"
+							class="w-full max-w-full overflow-hidden shadow-[0_28px_70px_-22px_rgba(0,0,0,0.6)] md:w-fit"
 						>
 							<img
 								src={asset(item.src)}
@@ -194,9 +236,10 @@
 										? item.caption.pt
 										: item.caption.en
 									: `Mockup ${idx + 1}`}
-								loading={idx < 2 ? 'eager' : 'lazy'}
-								onload={() => ScrollTrigger.refresh()}
-								class="block max-h-[88dvh] w-auto max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02] sm:max-h-[92dvh]"
+								loading="eager"
+								decoding="async"
+								onload={() => scheduleRefresh()}
+								class="block h-auto w-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02] md:max-h-[92dvh] md:w-auto"
 							/>
 						</div>
 					</button>
@@ -237,7 +280,7 @@
 			class="relative flex max-h-[96dvh] w-full max-w-7xl flex-col gap-2"
 		>
 			<div
-				class="flex items-center justify-between font-mono text-xs tracking-[0.2em] text-white/70 uppercase"
+				class="flex items-center justify-between text-xs tracking-[0.2em] text-white/70 uppercase"
 			>
 				<span>
 					<span style="color: {accent};">{String(selectedIndex + 1).padStart(2, '0')}</span>
@@ -267,7 +310,7 @@
 			</div>
 
 			<div
-				class="flex items-center justify-between font-mono text-xs tracking-wider text-white/70 uppercase"
+				class="flex items-center justify-between text-xs tracking-wider text-white/70 uppercase"
 			>
 				<span>
 					{selectedMockup.caption

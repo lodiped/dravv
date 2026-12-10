@@ -8,6 +8,7 @@ declare global {
 		interface PageState {
 			applicationIndex?: number | null;
 			mockupIndex?: number | null;
+			calibratorOpen?: boolean;
 		}
 		// interface Platform {}
 	}

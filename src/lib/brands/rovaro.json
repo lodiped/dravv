@@ -1,5 +1,9 @@
 {
 	"slug": "rovaro",
+	"downloads": {
+		"zip": "/brand/rovaro/download/rovaro-logos.zip",
+		"drive": "https://drive.google.com/drive/folders/1k3zasVtBF7ZIFbpO-rPj0jnl6yuHhhXG?usp=drive_link"
+	},
 	"name": "Rovaro",
 	"year": "2026",
 	"tagline": {
@@ -85,6 +89,60 @@
 			"downloads": [{ "label": "SVG", "href": "/brand/rovaro/Logo 1.svg" }]
 		}
 	],
+	"clearspace": [
+		{
+			"id": "rovaro-primary-clearspace",
+			"name": { "pt": "Logotipo Principal", "en": "Primary Wordmark" },
+			"src": "/brand/rovaro/Logo 1.svg",
+			"unit": { "type": "ratio", "of": "height", "value": "1/4" }
+		}
+	],
+	"minimumSize": [
+		{
+			"id": "rovaro-primary-minimum",
+			"name": { "pt": "Logotipo Principal", "en": "Primary Wordmark" },
+			"src": "/brand/rovaro/Logo 1.svg",
+			"widthMm": 30
+		}
+	],
+	"misuse": [
+		{
+			"id": "rovaro-misuse-stretched",
+			"src": "/brand/rovaro/misuse/stretched.svg",
+			"label": { "pt": "Não distorça as proporções", "en": "Don't stretch or squash" },
+			"description": {
+				"pt": "A logo sempre escala por igual na altura e na largura.",
+				"en": "Always scale the logo evenly in height and width."
+			}
+		},
+		{
+			"id": "rovaro-misuse-skewed",
+			"src": "/brand/rovaro/misuse/skewed.svg",
+			"label": { "pt": "Não incline", "en": "Don't skew" },
+			"description": {
+				"pt": "Nada de inclinar, entortar ou aplicar perspectiva.",
+				"en": "No slanting, warping or perspective effects."
+			}
+		},
+		{
+			"id": "rovaro-misuse-reordered",
+			"src": "/brand/rovaro/misuse/reordered.svg",
+			"label": { "pt": "Não reorganize os elementos", "en": "Don't rearrange the elements" },
+			"description": {
+				"pt": "A assinatura “Steak & Burger” fica sempre abaixo do nome.",
+				"en": "The “Steak & Burger” tagline always sits below the name."
+			}
+		},
+		{
+			"id": "rovaro-misuse-incomplete",
+			"src": "/brand/rovaro/misuse/incomplete.svg",
+			"label": { "pt": "Não remova elementos", "en": "Don't remove elements" },
+			"description": {
+				"pt": "Na versão principal, nome e assinatura aparecem sempre juntos.",
+				"en": "In the primary version, name and tagline always appear together."
+			}
+		}
+	],
 	"applications": [
 		{
 			"id": "rovaro-aplic-1",
@@ -143,7 +201,7 @@
 		{ "id": "rovaro-mockup-7", "src": "/brand/rovaro/mockup/7.png" }
 	],
 	"archetypes": [
-		{ "id": "everyman", "percentage": 70 },
-		{ "id": "innocent", "percentage": 30 }
+		{ "id": "everyman", "percentage": 70, "backgroundColor": "#8A3B34" },
+		{ "id": "innocent", "percentage": 30, "backgroundColor": "#E68044" }
 	]
 }

@@ -91,7 +91,6 @@
 						end: `+=${(count + 1) * 65}%`,
 						pin: true,
 						scrub: 0.5,
-						anticipatePin: 1
 					}
 				});
 
@@ -185,7 +184,7 @@
 				: 'text-white'}"
 		>
 			<div class="color-stripe-text flex items-center gap-2 sm:items-start sm:justify-between">
-				<span class="font-mono text-xs tracking-wider uppercase opacity-80 sm:text-sm">
+				<span class="text-xs tracking-wider uppercase opacity-80 sm:text-sm">
 					{color.value}
 				</span>
 				{#if isCopied}
@@ -219,14 +218,14 @@
 							e.stopPropagation();
 							cursorText.value = isPt ? 'COPIAR' : 'COPY';
 						}}
-						class="w-fit font-mono text-[10px] tracking-wider uppercase underline decoration-current/30 underline-offset-2 opacity-75 transition hover:opacity-100 sm:text-xs lg:cursor-none"
+						class="w-fit text-[10px] tracking-wider uppercase underline decoration-current/30 underline-offset-2 opacity-75 transition hover:opacity-100 sm:text-xs lg:cursor-none"
 					>
 						{color.pantone}
 					</button>
 				{/if}
 
 				{#if color.rgb || color.cmyk}
-					<dl class="flex flex-col gap-0.5 font-mono text-[10px] opacity-65 sm:text-xs">
+					<dl class="flex flex-col gap-0.5 text-[10px] opacity-65 sm:text-xs">
 						{#if color.rgb}
 							<div>
 								<dt class="inline">RGB </dt>

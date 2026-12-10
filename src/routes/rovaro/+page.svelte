@@ -6,12 +6,15 @@
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import Applications from '$lib/components/brand/Applications.svelte';
 	import Mockups from '$lib/components/brand/Mockups.svelte';
+	import ClearSpace from '$lib/components/brand/ClearSpace.svelte';
+	import MinimumSize from '$lib/components/brand/MinimumSize.svelte';
+	import Misuse from '$lib/components/brand/Misuse.svelte';
 	import Colors from '$lib/components/brand/Colors.svelte';
 	import Archetypes from '$lib/components/brand/Archetypes.svelte';
 	import Typography from '$lib/components/brand/Typography.svelte';
-	import CheatsheetButton from '$lib/components/brand/CheatsheetButton.svelte';
 	import BrandFooter from '$lib/components/brand/BrandFooter.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
+	import { refreshScrollTriggersOnResize } from '$lib/scrollRefresh';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { checkLang, lang } from '$lib/lang.svelte';
 	import brand from '$lib/brands/rovaro.json';
@@ -118,6 +121,7 @@
 	onMount(() => {
 		checkLang();
 		cursorText.value = 'DRAVV';
+		const stopScrollRefresh = refreshScrollTriggersOnResize();
 
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		let morphCtx: gsap.Context | null = null;
@@ -209,7 +213,6 @@
 						end: '+=180%',
 						pin: true,
 						scrub: 0.5,
-						anticipatePin: 1,
 						snap: {
 							snapTo: (value: number) => (value >= 0.25 && value < 0.98 ? 0.85 : value),
 							duration: { min: 0.25, max: 0.5 },
@@ -331,6 +334,7 @@
 			cancelled = true;
 			morphCtx?.revert();
 			storyCtx?.revert();
+			stopScrollRefresh();
 			cursorText.value = 'DRAVV';
 		};
 	});
@@ -367,7 +371,7 @@
 	<!-- Brand Story -->
 	<section class="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-24 text-[#F0E1C9]">
 		<header class="flex flex-col gap-3">
-			<span class="font-mono text-[11px] font-medium tracking-[0.22em] text-[#E68044] uppercase">
+			<span class="text-[11px] font-medium tracking-[0.22em] text-[#E68044] uppercase">
 				Rovaro Steak &amp; Burger
 			</span>
 			<h2
@@ -443,9 +447,17 @@
 		applications={brand.applications}
 		colors={brand.colors}
 		accent={brand.accent}
-		downloadAllHref="/brand/rovaro/download/rovaro-logos.zip"
+		downloadAllHref={brand.downloads?.zip}
 	/>
 
+	<!-- Clear Space -->
+	<ClearSpace clearspace={brand.clearspace} accent={brand.accent} colors={brand.colors} />
+
+	<!-- Minimum Size -->
+	<MinimumSize items={brand.minimumSize} accent={brand.accent} colors={brand.colors} />
+
+	<!-- Misuse -->
+	<Misuse items={brand.misuse} accent={brand.accent} colors={brand.colors} />
 	<!-- Mockups -->
 	<Mockups mockups={brand.mockups} accent={brand.accent} />
 
@@ -465,9 +477,6 @@
 		<Typography fonts={brand.typography} accent={brand.accent} />
 	</div>
 
-	<!-- <div class="flex w-full justify-center pb-24">
-		<CheatsheetButton {brand} />
-	</div> -->
 
 	<img
 		src={asset('/brand/rovaro/footer.png')}
@@ -476,5 +485,11 @@
 		class="block h-auto w-full"
 	/>
 
-	<BrandFooter logoSrc={brand.logos[0]?.src} brandName={brand.name} accent={brand.accent} />
+	<BrandFooter
+		logoSrc={brand.logos[0]?.src}
+		brandName={brand.name}
+		accent={brand.accent}
+		colors={brand.colors}
+		downloads={brand.downloads}
+	/>
 </main>

@@ -60,3 +60,4 @@ description: Como organizar e isolar fontes locais (.otf/.ttf/.woff2) e via CDN 
 
 - No `src/lib/brands/<marca>.json`, configure `typography[].fontFamily` com o mesmo nome declarado no `@font-face` ou na CDN (ex.: `"'Nome da Fonte', sans-serif"`).
 - O componente `src/lib/components/brand/Typography.svelte` aplica `fontFamily` e `weights` automaticamente apenas para exibição informativa.
+- A página da marca aplica a fonte no `<main>` e **todos** os componentes herdam. Nunca use `font-mono` (nem outra classe de família do Tailwind) ou `font-family="monospace"` em componentes de marca ou na rota da marca: todo texto da página usa só as fontes da marca.

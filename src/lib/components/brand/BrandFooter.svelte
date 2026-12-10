@@ -5,15 +5,22 @@
 	import { animateOnScroll } from '$lib/animate.svelte';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { lang } from '$lib/lang.svelte';
+	import Downloads from './Downloads.svelte';
+	import type { BrandColor, BrandDownloads } from '$lib/brands/types';
 
 	let {
 		logoSrc,
 		brandName,
-		accent = '#10B981'
+		accent = '#10B981',
+		colors = [],
+		downloads
 	}: {
 		logoSrc?: string;
 		brandName: string;
 		accent?: string;
+		colors?: BrandColor[];
+		/** ZIP / Google Drive buttons shown centered under the two logos. */
+		downloads?: BrandDownloads;
 	} = $props();
 
 	let isPt = $derived(lang.value !== 'en');
@@ -42,8 +49,9 @@
 			once: true,
 			threshold: 0.75
 		}}
-		class="flex scale-95 flex-col items-center gap-10 opacity-0 blur-md transition-all duration-1500 ease-out sm:flex-row sm:gap-16"
+		class="flex scale-95 flex-col items-center gap-14 opacity-0 blur-md transition-all duration-1500 ease-out sm:gap-16"
 	>
+		<div class="flex flex-col items-center gap-10 sm:flex-row sm:gap-16">
 		{#if logoSrc}
 			<img
 				src={asset(logoSrc)}
@@ -67,5 +75,8 @@
 		>
 			<img src={dravvLogo} alt="DRAVV" class="h-12 w-auto object-contain sm:h-18" />
 		</a>
+		</div>
+
+		<Downloads {downloads} {accent} {colors} />
 	</div>
 </footer>

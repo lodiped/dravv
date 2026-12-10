@@ -9,9 +9,9 @@
 	import Colors from '$lib/components/brand/Colors.svelte';
 	import Archetypes from '$lib/components/brand/Archetypes.svelte';
 	import Typography from '$lib/components/brand/Typography.svelte';
-	import CheatsheetButton from '$lib/components/brand/CheatsheetButton.svelte';
 	import BrandFooter from '$lib/components/brand/BrandFooter.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
+	import { refreshScrollTriggersOnResize } from '$lib/scrollRefresh';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { checkLang, lang } from '$lib/lang.svelte';
 	import brand from '$lib/brands/fistel.json';
@@ -103,6 +103,7 @@
 	onMount(() => {
 		checkLang();
 		cursorText.value = 'DRAVV';
+		const stopScrollRefresh = refreshScrollTriggersOnResize();
 
 		const main = mainEl;
 		const stage = stageEl;
@@ -203,7 +204,6 @@
 						end: '+=180%',
 						pin: true,
 						scrub: 0.5,
-						anticipatePin: 1,
 						snap: {
 							snapTo: (value: number) => (value >= 0.25 && value < 0.98 ? 0.85 : value),
 							duration: { min: 0.25, max: 0.5 },
@@ -270,6 +270,7 @@
 		return () => {
 			cancelled = true;
 			morphCtx?.revert();
+			stopScrollRefresh();
 			cursorText.value = 'DRAVV';
 		};
 	});
@@ -307,7 +308,7 @@
 		>
 			<header class="flex flex-col gap-3">
 				<span
-					class="font-mono text-[11px] font-medium tracking-[0.22em] uppercase"
+					class="text-[11px] font-medium tracking-[0.22em] uppercase"
 					style:color={brand.accent}
 				>
 					{brand.name}
@@ -351,9 +352,12 @@
 		<Typography fonts={brand.typography} accent={brand.accent} />
 	</div>
 
-	<div class="flex w-full justify-center pb-24">
-		<CheatsheetButton {brand} />
-	</div>
 
-	<BrandFooter logoSrc={brand.logos[0]?.src} brandName={brand.name} accent={brand.accent} />
+	<BrandFooter
+		logoSrc={brand.logos[0]?.src}
+		brandName={brand.name}
+		accent={brand.accent}
+		colors={brand.colors}
+		downloads={brand.downloads}
+	/>
 </main>

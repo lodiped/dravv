@@ -30,14 +30,91 @@ Never invent placeholder blocks or fake data for sections the user hasn't provid
 | **Hero MorphSVG** | Primary `.svg` logo exists in `static/brand/<slug>/` | Scroll-scrubbed & pinned GSAP `MorphSVGPlugin` (`$lib/assets/dravvlogo.svg?raw` → brand SVG) + background transition from `#ebebeb` to a dark brand surface (`ROVARO_DARK_BG` / primary dark color with strong contrast for the logo and white text). |
 | **Story** | User provides narrative/story text | `brand.story` (`heading` + `text` in `pt`/`en`), revealed with `use:animateOnScroll`. |
 | **Logos** | Logo file(s) exist in `static/brand/<slug>/` | `<Logos logos={brand.logos} accent={brand.accent} />` wrapped in `.scroll-hidden` + `use:animateOnScroll`. |
-| **Applications** | Logo variations exist in `static/brand/<slug>/aplic/` | `<Applications applications={brand.applications} colors={brand.colors} accent={brand.accent} />` (GSAP staggered grid that automatically picks the highest-contrast background color from `brand.colors` for each SVG). |
+| **Clear Space** | User gives the logo's clear-space rule | `<ClearSpace clearspace={brand.clearspace} accent={brand.accent} colors={brand.colors} />`. One `brand.clearspace[]` entry per logo version (horizontal, compact, symbol…). See **Clear Space data** below. |
+| **Minimum Size** | User gives the logo's minimum width | `<MinimumSize items={brand.minimumSize} accent={brand.accent} colors={brand.colors} />`. Includes the card screen calibrator. See **Minimum Size data** below. |
+| **Misuse** | Files exist in `static/brand/<slug>/misuse/` | `<Misuse items={brand.misuse} accent={brand.accent} colors={brand.colors} />`. "Don't" cards with a red X. See **Misuse data** below. |
+| **Section entrances** | Automatic | Applications, Clear Space, Minimum Size and Misuse slide in whole from alternating sides (`use:sectionEntrance` from `$lib/sectionEntrance`, inside an `overflow-x-clip` wrapper). Nothing to add on the page. |
+| **Applications** | Logo variations exist in `static/brand/<slug>/aplic/`. If `aplic/foto.png` exists, it's shown automatically at the end of the block as the "logo over a photo" example, with a contrast note (no JSON needed). | `<Applications applications={brand.applications} colors={brand.colors} accent={brand.accent} />` (GSAP staggered grid that automatically picks the highest-contrast background color from `brand.colors` for each SVG). |
 | **Mockups** | Mockup images exist in `static/brand/<slug>/mockup/` | `<Mockups mockups={brand.mockups} accent={brand.accent} />` (GSAP pinned horizontal scroll gallery with scale/depth transitions and live progress). |
 | **Patterns** | Pattern image(s) exist in `static/brand/<slug>/` | `<Patterns patterns={brand.patterns} accent={brand.accent} />`. |
 | **Colors** | User provides palette colors | `<Colors colors={brand.colors} />` (full-height pinned GSAP `.color-stripe` choreography with click-to-copy HEX/Pantone and contrast switching). |
-| **Archetypes** | User provides brand archetypes | `<Archetypes archetypes={brand.archetypes} accent={brand.accent} colors={brand.colors} />`. Use `[{ id, percentage }]` when weights are provided (e.g. `70` / `30`), or plain `string[]` IDs as fallback when no percentages are given. |
+| **Archetypes** | User provides brand archetypes | `<Archetypes archetypes={brand.archetypes} accent={brand.accent} colors={brand.colors} />`. Use `[{ id, percentage, backgroundColor }]`. `percentage` is optional (e.g. `70` / `30`). `backgroundColor` sets each description panel's background and should be one of the brand colors (ask the user which); the default is the brand's darkest color. Icon and text colors are picked automatically by contrast. |
 | **Typography** | User provides font files or CDN links | Isolate fonts per `.agents/rules/brand-fonts.md` (`src/routes/<slug>/fonts.css` or `<svelte:head>` link), then render `<Typography fonts={brand.typography} accent={brand.accent} />`. |
-| **Cheatsheet PDF** | Always safe to include at the bottom | `<CheatsheetButton {brand} />` (`cheatsheet.ts` automatically skips empty sections). |
+| **Footer + Downloads** | Always, at the very end | `<BrandFooter logoSrc={brand.logos[0]?.src} brandName={brand.name} accent={brand.accent} colors={brand.colors} downloads={brand.downloads} />`. Set `brand.downloads` in the JSON: `zip` (static path, e.g. `/brand/<slug>/download/<slug>-logos.zip`) and/or `drive` (shared Google Drive folder URL, ask the user). The buttons appear centered under the two logos; missing ones are hidden. Pass the same `brand.downloads?.zip` as `downloadAllHref` to `<Applications>`. |
 | **Brand Footer** | Always include at the end of the page | `<BrandFooter logoSrc={brand.logos[0]?.src} brandName={brand.name} accent={brand.accent} />` (full-viewport centered `LOGO \| DRAVV` lockup with resize-aware viewport height). |
+
+### Clear Space data
+
+Each `clearspace` entry draws one diagram: the logo, the protected zone around it, guide lines on the logo edges, and an "x" marker in every margin. Types live in `src/lib/brands/types.ts` (`BrandClearSpace`).
+
+```json
+"clearspace": [
+	{
+		"id": "<slug>-primary-clearspace",
+		"name": { "pt": "Logotipo Principal", "en": "Primary Wordmark" },
+		"src": "/brand/<slug>/Logo 1.svg",
+		"unit": { "type": "ratio", "of": "height", "value": "1/4" }
+	},
+	{
+		"id": "<slug>-compact-clearspace",
+		"name": { "pt": "Versão Compacta", "en": "Compact Version" },
+		"src": "/brand/<slug>/compact.svg",
+		"unit": {
+			"type": "element",
+			"selector": "path:nth-of-type(3)",
+			"dimension": "height",
+			"label": { "pt": "letra O", "en": "letter O" }
+		},
+		"sides": { "top": 1, "right": 2, "bottom": 1, "left": 2 }
+	}
+]
+```
+
+- **Proportion of the logo** (`"type": "ratio"`): `of` is `"height"` or `"width"`. `value` can be `"1/4"`, `"15%"` or `0.25`. Strings are shown on the page as written, so use the form the brand manual uses. The diagram draws the H/W reference line next to the logo.
+- **Element of the logo** (`"type": "element"`): `selector` is a CSS selector run inside the logo SVG. Open the SVG to find the element (`path:nth-of-type(n)`, `rect[x="94.9"]`, an `id`…). `dimension` picks its height or width, `multiplier` scales it (default 1) and `label` names it in the legend. The diagram outlines the element in the logo and places a copy of it in each margin.
+- **Sides:** `sides` sets how many "x" per side. Missing sides are 1, and 0 hides that side's marker.
+- **Background:** `backgroundColor` is optional. The default is the brand's darkest color, and the line and text colors follow by contrast.
+- **Order:** place the block right after Applications, followed by Minimum Size.
+
+### Minimum Size data
+
+`<MinimumSize items={brand.minimumSize} accent={brand.accent} colors={brand.colors} />` shows each logo version at its smallest allowed width with a "30 mm" dimension line. Types: `BrandMinimumSize` in `src/lib/brands/types.ts`.
+
+```json
+"minimumSize": [
+	{
+		"id": "<slug>-primary-minimum",
+		"name": { "pt": "Logotipo Principal", "en": "Primary Wordmark" },
+		"src": "/brand/<slug>/Logo 1.svg",
+		"widthMm": 30,
+		"widthPx": 120
+	}
+]
+```
+
+- `widthMm` is the minimum printed **width**. `widthPx` (optional) is the minimum on-screen width and only appears in the caption.
+- Browsers don't know a screen's physical size, so the section includes a **card calibrator** (`ScreenCalibrator.svelte`): the user matches a standard ID-1 card (85.60 × 53.98 mm) on screen. The result lives in `$lib/screenCalibration.svelte.ts` (localStorage, stored as device px per mm so browser zoom is compensated). Uncalibrated screens fall back to CSS mm and the page says the size is approximate.
+- Place the block right after Clear Space.
+
+### Misuse data
+
+Misuse examples always live in `static/brand/<slug>/misuse/`. List every file there in `brand.misuse`, one entry each, and open each SVG to see what's wrong with it before writing the label (stretched, skewed, missing tagline, reordered elements, wrong colors…).
+
+```json
+"misuse": [
+	{
+		"id": "<slug>-misuse-stretched",
+		"src": "/brand/<slug>/misuse/stretched.svg",
+		"label": { "pt": "Não distorça as proporções", "en": "Don't stretch or squash" },
+		"description": { "pt": "A logo sempre escala por igual…", "en": "Always scale the logo evenly…" }
+	}
+]
+```
+
+- `label` is a short "don't" rule; `description` (optional) explains the correct use.
+- `backgroundColor` is optional; the default is the brand's darkest color.
+- The red X uses `STATUS_COLORS.error` from `palette.ts`.
+- Place the block right after Minimum Size.
 
 ## 3. Files to Create or Update
 

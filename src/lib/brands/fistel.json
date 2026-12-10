@@ -1,5 +1,8 @@
 {
 	"slug": "fistel",
+	"downloads": {
+		"drive": "https://drive.google.com/drive/folders/1awijLBnMLuRpl018jzRTCuYz1zhq-RTQ?usp=drive_link"
+	},
 	"name": "Fistel Fishing Brasil",
 	"year": "2026",
 	"tagline": {
@@ -175,5 +178,8 @@
 			"backgroundColor": "#EBEBEB"
 		}
 	],
-	"archetypes": ["hero", "explorer"]
+	"archetypes": [
+		{ "id": "hero", "backgroundColor": "#0C2340" },
+		{ "id": "explorer", "backgroundColor": "#101820" }
+	]
 }

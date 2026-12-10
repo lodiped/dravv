@@ -74,7 +74,6 @@
 					end: '+=190%',
 					pin: true,
 					scrub: 0.5,
-					anticipatePin: 1
 				}
 			});
 

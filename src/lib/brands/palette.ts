@@ -1,0 +1,100 @@
+import type { BrandColor } from './types';
+
+/** Shared color helpers so brand components can derive every color from the brand's palette. */
+
+export type RGB = [number, number, number];
+
+const BLACK: RGB = [0, 0, 0];
+const WHITE: RGB = [255, 255, 255];
+
+export function parseHex(hex: string): RGB | null {
+	let clean = hex.trim().replace('#', '');
+	if (clean.length === 3) clean = [...clean].map((c) => c + c).join('');
+	if (!/^[0-9a-f]{6}$/i.test(clean)) return null;
+	return [0, 2, 4].map((i) => parseInt(clean.slice(i, i + 2), 16)) as RGB;
+}
+
+export const luminance = ([r, g, b]: RGB) => (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+
+export const mix = (a: RGB, b: RGB, t: number) => a.map((v, i) => v + (b[i] - v) * t) as RGB;
+
+export const toHex = (rgb: RGB) =>
+	'#' + rgb.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+
+export const rgba = (rgb: RGB, alpha: number) => `rgba(${rgb.map(Math.round).join(', ')}, ${alpha})`;
+
+export interface ParsedBrandColor {
+	role: string;
+	rgb: RGB;
+	lum: number;
+}
+
+export function parseBrandColors(colors: BrandColor[]): ParsedBrandColor[] {
+	return colors.flatMap((c) => {
+		const rgb = parseHex(c.value);
+		return rgb ? [{ role: c.role, rgb, lum: luminance(rgb) }] : [];
+	});
+}
+
+export interface BrandTones {
+	accent: RGB;
+	/** Dark base: an explicit dark `surface` color, else the darkest brand color, else a deep accent tint. */
+	surface: RGB;
+	/** Light foreground: the lightest brand color, else a pale accent tint. */
+	ink: RGB;
+	/** The `muted` brand color, else halfway between ink and surface. */
+	muted: RGB;
+}
+
+export function brandTones(colors: BrandColor[], accent: string): BrandTones {
+	const accentRgb = parseHex(accent) ?? [128, 128, 128];
+	const parsed = parseBrandColors(colors);
+	const byLuminance = [...parsed].sort((a, b) => a.lum - b.lum);
+
+	const explicitSurface = parsed.find((c) => c.role === 'surface' && c.lum < 0.5);
+	const darkest = byLuminance[0];
+	const surface =
+		explicitSurface?.rgb ??
+		(darkest && darkest.lum < 0.35 ? darkest.rgb : mix(accentRgb, BLACK, 0.9));
+
+	const lightest = byLuminance.at(-1);
+	const ink = lightest && lightest.lum > 0.65 ? lightest.rgb : mix(accentRgb, WHITE, 0.92);
+
+	const muted = parsed.find((c) => c.role === 'muted')?.rgb ?? mix(ink, surface, 0.5);
+
+	return { accent: accentRgb, surface, ink, muted };
+}
+
+const linear = (v: number) => {
+	const c = v / 255;
+	return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+};
+
+/** WCAG contrast ratio between two colors (1 to 21). */
+export function contrastRatio(a: RGB, b: RGB): number {
+	const lum = ([r, g, b]: RGB) => 0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+	const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+	return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * First candidate that reaches `min` contrast on `bg` (WCAG: 4.5 for body text, 3 for large
+ * text and icons). If none does, the candidate with the highest contrast.
+ */
+export function pickReadable(bg: RGB, candidates: RGB[], min = 4.5): RGB {
+	const found = candidates.find((c) => contrastRatio(bg, c) >= min);
+	if (found) return found;
+	return [...candidates].sort((a, b) => contrastRatio(bg, b) - contrastRatio(bg, a))[0] ?? bg;
+}
+
+/**
+ * Universal status colors (success / error). They are deliberately not brand colors:
+ * a green check and a red X must read the same on every brand page.
+ */
+export const STATUS_COLORS = { ok: '#22C55E', error: '#EF4444' } as const;
+
+/** Whichever of `a` / `b` contrasts more with `bg`. */
+export function pickContrast(bg: RGB, a: RGB, b: RGB): RGB {
+	const bgLum = luminance(bg);
+	return Math.abs(luminance(a) - bgLum) >= Math.abs(luminance(b) - bgLum) ? a : b;
+}
