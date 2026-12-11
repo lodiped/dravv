@@ -8,9 +8,11 @@
 	import {
 		STATUS_COLORS,
 		brandTones,
+		contrastRatio,
 		parseHex,
 		pickContrast,
 		rgba,
+		sectionTheme,
 		toHex
 	} from '$lib/brands/palette';
 	import type { BrandColor, BrandMisuse } from '$lib/brands/types';
@@ -20,11 +22,14 @@
 	let {
 		items = [],
 		accent,
-		colors = []
+		colors = [],
+		background
 	}: {
 		items?: BrandMisuse[];
 		accent: string;
 		colors?: BrandColor[];
+		/** Section background (hex). Optional: without it the section keeps the page background; with it, the items inside take this color too. */
+		background?: string;
 	} = $props();
 
 	let isPt = $derived(lang.value !== 'en');
@@ -33,17 +38,20 @@
 	// ── Palette ───────────────────────────────────────────────────────────────
 
 	let tones = $derived(brandTones(colors, accent));
-	let ink = $derived(toHex(tones.ink));
-	let soft = $derived(rgba(tones.ink, 0.65));
+	let theme = $derived(sectionTheme(colors, accent, background));
 
 	function cardColors(item: BrandMisuse) {
-		const bg = (item.backgroundColor && parseHex(item.backgroundColor)) || tones.surface;
+		const bg = (item.backgroundColor && parseHex(item.backgroundColor)) || theme.card;
 		const fg = pickContrast(bg, tones.ink, tones.surface);
+		// The red X is a fixed status color: when it doesn't read on this background, it gets a
+		// disc in the card's text color behind it.
+		const error = parseHex(STATUS_COLORS.error)!;
 		return {
 			bg: toHex(bg),
 			fg: toHex(fg),
-			soft: rgba(fg, 0.65),
-			border: rgba(fg, 0.14)
+			soft: rgba(fg, 0.7),
+			border: rgba(fg, theme.bg ? 0.22 : 0.14),
+			badge: contrastRatio(bg, error) < 3 ? toHex(fg) : 'none'
 		};
 	}
 
@@ -110,13 +118,15 @@
 		<section
 			use:sectionEntrance={'left'}
 			bind:this={sectionEl}
-			class="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-28 md:py-40 md:px-12"
+			class="w-full py-28 md:py-40"
+			style:background-color={theme.bg}
 		>
+			<div class="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 md:px-12">
 			<div class="flex flex-col gap-2">
-				<h2 class="text-2xl font-semibold tracking-tight sm:text-3xl" style:color={ink}>
+				<h2 class="text-2xl font-semibold tracking-tight sm:text-3xl" style:color={theme.fg}>
 					{isPt ? 'Usos Incorretos' : 'Misuse'}
 				</h2>
-				<p class="max-w-prose text-sm leading-relaxed" style:color={soft}>
+				<p class="max-w-prose text-sm leading-relaxed" style:color={theme.soft}>
 					{isPt
 						? 'Para manter a marca consistente, a logo nunca deve ser alterada. Estes são alguns exemplos do que não fazer.'
 						: 'To keep the brand consistent, the logo must never be altered. These are some examples of what not to do.'}
@@ -150,7 +160,7 @@
 								stroke-linecap="round"
 								aria-hidden="true"
 							>
-								<circle cx="12" cy="12" r="10.5" stroke-width="1.5" />
+								<circle cx="12" cy="12" r="10.5" stroke-width="1.5" fill={c.badge} />
 								<path d="M8 8l8 8M16 8l-8 8" />
 							</svg>
 						</div>
@@ -170,6 +180,7 @@
 						</figcaption>
 					</figure>
 				{/each}
+			</div>
 			</div>
 		</section>
 	</div>

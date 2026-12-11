@@ -202,6 +202,6 @@
 	],
 	"archetypes": [
 		{ "id": "everyman", "percentage": 70, "backgroundColor": "#8A3B34" },
-		{ "id": "innocent", "percentage": 30, "backgroundColor": "#E68044" }
+		{ "id": "innocent", "percentage": 30, "backgroundColor": "#F0E1C9" }
 	]
 }

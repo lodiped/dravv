@@ -180,7 +180,7 @@
 {#if mockups.length > 0}
 	<section
 		bind:this={sectionEl}
-		class="relative flex w-full flex-col justify-center overflow-clip {reducedMotion ||
+		class="@container relative flex w-full flex-col justify-center overflow-clip {reducedMotion ||
 		mockups.length <= 1
 			? 'min-h-dvh gap-6 py-4'
 			: 'py-16 md:h-dvh md:py-0'}"
@@ -224,10 +224,10 @@
 						onclick={() => openModal(idx)}
 						onmouseenter={() => (cursorText.value = isPt ? 'ABRIR' : 'OPEN')}
 						onmouseleave={() => (cursorText.value = 'DRAVV')}
-						class="mockup-slide group relative flex w-full shrink-0 flex-col items-center text-left md:w-auto md:max-w-[86vw] lg:max-w-[82vw] lg:cursor-none"
+						class="mockup-slide group relative flex w-full shrink-0 flex-col items-center text-left md:w-auto md:max-w-[86vw] lg:h-dvh lg:w-[100cqw] lg:max-w-none lg:cursor-none"
 					>
 						<div
-							class="w-full max-w-full overflow-hidden shadow-[0_28px_70px_-22px_rgba(0,0,0,0.6)] md:w-fit"
+							class="w-full max-w-full overflow-hidden shadow-[0_28px_70px_-22px_rgba(0,0,0,0.6)] md:w-fit lg:h-full lg:w-full lg:shadow-none"
 						>
 							<img
 								src={asset(item.src)}
@@ -239,7 +239,7 @@
 								loading="eager"
 								decoding="async"
 								onload={() => scheduleRefresh()}
-								class="block h-auto w-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02] md:max-h-[92dvh] md:w-auto"
+								class="block h-auto w-full max-w-full object-contain transition-transform duration-300 group-hover:scale-[1.02] md:max-h-[92dvh] md:w-auto lg:h-full lg:max-h-none lg:w-full lg:object-cover"
 							/>
 						</div>
 					</button>

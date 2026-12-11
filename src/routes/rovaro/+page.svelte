@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafariToolbarTint from '$lib/components/SafariToolbarTint.svelte';
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
 	import gsap from 'gsap';
@@ -23,6 +24,8 @@
 	gsap.registerPlugin(MorphSVGPlugin, ScrollTrigger);
 
 	let isPt = $derived(lang.value !== 'en');
+	/** Background for the Clear Space and Misuse sections. */
+	const terracota = brand.colors.find((c) => c.name.pt === 'Terracota')?.value;
 
 	let mainEl: HTMLElement;
 	let stageEl: HTMLElement;
@@ -354,12 +357,16 @@
 	style="font-family: {brand.typography[0]?.fontFamily};"
 	class="relative min-h-dvh w-full overflow-x-clip bg-[#ebebeb] text-white"
 >
+	<SafariToolbarTint />
+
 	<!-- Hero + GSAP Scroll-Scrubbed MorphSVG Stage -->
+	<!-- Both Rovaro logos are at most 80vw wide: the manual's clear space is x = A/4 (A = logo
+	     height ≈ 0.477 × width), so each side needs ≥ 0.12 × width; 80vw leaves 0.125. -->
 	<section bind:this={stageEl} class="flex h-dvh w-full flex-col items-center justify-center px-6">
 		<svg
 			bind:this={svgEl}
 			viewBox="0 0 111.04 53.01"
-			class="h-auto w-full max-w-3xl overflow-visible"
+			class="h-auto w-[80vw] max-w-3xl overflow-visible"
 			aria-label={brand.name}
 		>
 			<defs id="morph-defs"></defs>
@@ -411,7 +418,7 @@
 			<svg
 				bind:this={storySvgEl}
 				viewBox="0 0 111.04 53.01"
-				class="h-auto w-full max-w-md overflow-visible"
+				class="h-auto w-[80vw] max-w-md overflow-visible"
 				aria-label="Rovaro — Faca e Pão"
 			></svg>
 		</div>
@@ -451,13 +458,18 @@
 	/>
 
 	<!-- Clear Space -->
-	<ClearSpace clearspace={brand.clearspace} accent={brand.accent} colors={brand.colors} />
+	<ClearSpace
+		clearspace={brand.clearspace}
+		accent={brand.accent}
+		colors={brand.colors}
+		background={terracota}
+	/>
 
 	<!-- Minimum Size -->
 	<MinimumSize items={brand.minimumSize} accent={brand.accent} colors={brand.colors} />
 
 	<!-- Misuse -->
-	<Misuse items={brand.misuse} accent={brand.accent} colors={brand.colors} />
+	<Misuse items={brand.misuse} accent={brand.accent} colors={brand.colors} background={terracota} />
 	<!-- Mockups -->
 	<Mockups mockups={brand.mockups} accent={brand.accent} />
 

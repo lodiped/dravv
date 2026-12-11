@@ -87,6 +87,43 @@ export function pickReadable(bg: RGB, candidates: RGB[], min = 4.5): RGB {
 	return [...candidates].sort((a, b) => contrastRatio(bg, b) - contrastRatio(bg, a))[0] ?? bg;
 }
 
+export interface SectionTheme {
+	/** Section background, or `null` to keep the page background. */
+	bg: string | null;
+	/** Background for cards inside the section: the section color, else the surface. */
+	card: RGB;
+	fg: string;
+	soft: string;
+	line: string;
+}
+
+/**
+ * Colors for a brand section with an optional background (a component's `background` prop).
+ * Without one the section keeps the page background and its cards stay on the dark surface.
+ * With one, the section and its cards take that color and text follows by contrast.
+ */
+export function sectionTheme(colors: BrandColor[], accent: string, background?: string): SectionTheme {
+	const { surface, ink } = brandTones(colors, accent);
+	const bg = background ? parseHex(background) : null;
+	const fg = bg ? pickReadable(bg, [ink, surface], 4.5) : ink;
+	return {
+		bg: bg ? toHex(bg) : null,
+		card: bg ?? surface,
+		fg: toHex(fg),
+		soft: rgba(fg, bg ? 0.75 : 0.65),
+		line: rgba(fg, 0.2)
+	};
+}
+
+/**
+ * A highlight color (marks, labels) that reads on `bg`: the accent if it reaches `min` contrast,
+ * else another brand color, else the best of ink / surface.
+ */
+export function accentOn(bg: RGB, colors: BrandColor[], accent: string, min = 2.5): RGB {
+	const { accent: accentRgb, ink, surface } = brandTones(colors, accent);
+	return pickReadable(bg, [accentRgb, ...parseBrandColors(colors).map((c) => c.rgb), ink, surface], min);
+}
+
 /**
  * Universal status colors (success / error). They are deliberately not brand colors:
  * a green check and a red X must read the same on every brand page.

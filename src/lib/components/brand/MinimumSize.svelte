@@ -10,6 +10,7 @@
 		parseHex,
 		pickContrast,
 		rgba,
+		sectionTheme,
 		toHex
 	} from '$lib/brands/palette';
 	import {
@@ -23,11 +24,14 @@
 	let {
 		items = [],
 		accent,
-		colors = []
+		colors = [],
+		background
 	}: {
 		items?: BrandMinimumSize[];
 		accent: string;
 		colors?: BrandColor[];
+		/** Section background (hex). Optional: without it the section keeps the page background; with it, the items inside take this color too. */
+		background?: string;
 	} = $props();
 
 	let isPt = $derived(lang.value !== 'en');
@@ -42,6 +46,8 @@
 	// ── Palette ───────────────────────────────────────────────────────────────
 
 	let tones = $derived(brandTones(colors, accent));
+	let theme = $derived(sectionTheme(colors, accent, background));
+	let surfaceHex = $derived(toHex(tones.surface));
 	let ink = $derived(toHex(tones.ink));
 	let soft = $derived(rgba(tones.ink, 0.65));
 	let line = $derived(rgba(tones.ink, 0.16));
@@ -101,13 +107,23 @@
 
 {#if items.length > 0}
 	<div class="overflow-x-clip">
-		<section use:sectionEntrance={'right'} class="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 py-28 md:py-40 md:px-12">
-			<h2 class="text-2xl font-semibold tracking-tight sm:text-3xl" style:color={ink}>
+		<section
+			use:sectionEntrance={'right'}
+			class="w-full py-28 md:py-40"
+			style:background-color={theme.bg}
+		>
+			<div class="mx-auto flex w-full max-w-6xl flex-col gap-10 px-6 md:px-12">
+			<h2 class="text-2xl font-semibold tracking-tight sm:text-3xl" style:color={theme.fg}>
 				{isPt ? 'Redução Mínima' : 'Minimum Size'}
 			</h2>
 
-			<!-- One bordered box: the logo display(s) with the calibration bar attached to the bottom -->
-			<div class="flex flex-col border" style:border-color={line}>
+			<!-- One bordered box (a dark card on the colored section): the logo display(s) with the
+			     calibration bar attached to the bottom -->
+			<div
+				class="flex flex-col border"
+				style:border-color={line}
+				style:background-color={surfaceHex}
+			>
 				{#each items as item, i (item.id)}
 					{@const c = panelColors(item)}
 					{@const widthPx = item.widthMm * pxPerMm}
@@ -196,6 +212,7 @@
 						{calibrateLabel}
 					</button>
 				</div>
+			</div>
 			</div>
 		</section>
 	</div>

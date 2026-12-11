@@ -496,11 +496,10 @@
 						)}"
 					>
 						<div
-							class="aplic-meta flex items-center justify-between text-[10px] tracking-[0.22em] uppercase {light
+							class="aplic-meta flex min-h-6 items-center justify-end text-[10px] tracking-[0.22em] uppercase {light
 								? 'text-black/45'
 								: 'text-white/45'}"
 						>
-							<span>{String(idx + 1).padStart(2, '0')}</span>
 							{@render downloadButtons(app, bg, light, String(idx + 1))}
 						</div>
 
@@ -535,7 +534,7 @@
 			</div>
 
 			{#if showMono}
-				<div class="grid w-full grid-cols-1 sm:grid-cols-2">
+				<div class="mx-auto grid w-full max-w-6xl grid-cols-1 px-6 sm:grid-cols-2 md:px-12">
 					{#each monoItems as mono (mono.id)}
 						{@const light = isLightHex(mono.bg)}
 						{@const monoName = isPt ? mono.name.pt : mono.name.en}

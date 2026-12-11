@@ -1,4 +1,5 @@
 <script lang="ts">
+	import SafariToolbarTint from '$lib/components/SafariToolbarTint.svelte';
 	import { onMount } from 'svelte';
 	import { asset } from '$app/paths';
 	import gsap from 'gsap';
@@ -286,6 +287,8 @@
 	style:font-family={bodyFont}
 	class="relative min-h-dvh w-full overflow-x-clip bg-[#ebebeb] text-white"
 >
+	<SafariToolbarTint />
+
 	<!-- Hero + GSAP Scroll-Scrubbed MorphSVG Stage -->
 	<section bind:this={stageEl} class="flex h-dvh w-full flex-col items-center justify-center px-6">
 		<svg

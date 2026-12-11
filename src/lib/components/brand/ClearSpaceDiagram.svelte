@@ -4,7 +4,7 @@
 	import gsap from 'gsap';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import { lang } from '$lib/lang.svelte';
-	import { brandTones, parseHex, pickContrast, rgba, toHex } from '$lib/brands/palette';
+	import { accentOn, brandTones, parseHex, pickContrast, rgba, toHex } from '$lib/brands/palette';
 	import type {
 		BrandClearSpace,
 		BrandColor,
@@ -18,11 +18,14 @@
 	let {
 		item,
 		accent,
-		colors = []
+		colors = [],
+		background
 	}: {
 		item: BrandClearSpace;
 		accent: string;
 		colors?: BrandColor[];
+		/** The section's background; the diagram takes it unless the item sets its own. */
+		background?: string;
 	} = $props();
 
 	let isPt = $derived(lang.value !== 'en');
@@ -111,8 +114,14 @@
 	// ── Palette ───────────────────────────────────────────────────────────────
 
 	let tones = $derived(brandTones(colors, accent));
-	let bg = $derived((item.backgroundColor && parseHex(item.backgroundColor)) || tones.surface);
+	let bg = $derived(
+		(item.backgroundColor && parseHex(item.backgroundColor)) ||
+			(background && parseHex(background)) ||
+			tones.surface
+	);
 	let fg = $derived(pickContrast(bg, tones.ink, tones.surface));
+	/** Marks and labels: the accent when it reads on this background, else another brand color. */
+	let mark = $derived(accentOn(bg, colors, accent));
 
 	let palette = $derived({
 		bg: toHex(bg),
@@ -120,9 +129,9 @@
 		fgSoft: rgba(fg, 0.7),
 		guide: rgba(fg, 0.28),
 		border: rgba(fg, 0.12),
-		accent: toHex(tones.accent),
-		zone: rgba(tones.accent, 0.12),
-		ghost: rgba(tones.accent, 0.35)
+		accent: toHex(mark),
+		zone: rgba(mark, 0.12),
+		ghost: rgba(mark, 0.35)
 	});
 
 	// ── Logo loading + measuring ──────────────────────────────────────────────
@@ -331,9 +340,26 @@
 						ease: 'power3.inOut',
 						clearProps: 'clipPath'
 					})
-						.from('.cs-guide-h', { scaleX: 0, transformOrigin: '50% 50%', duration: 0.7, stagger: 0.08 }, '-=0.35')
-						.from('.cs-guide-v', { scaleY: 0, transformOrigin: '50% 50%', duration: 0.7, stagger: 0.08 }, '<0.1')
-						.from('.cs-logo', { opacity: 0, scale: 0.9, transformOrigin: '50% 50%', duration: 0.6 }, '-=0.4')
+
+					// Construction lines are drawn out from their middle by animating their end points.
+					// No scale transform here: these lines use `vector-effect: non-scaling-stroke`, and
+					// Safari stops painting them after a scale of 0 (a non-invertible matrix).
+					const drawFromCenter = (selector: string, axis: 'x' | 'y', at: string) => {
+						gsap.utils.toArray<SVGLineElement>(selector).forEach((line, i) => {
+							const a = Number(line.getAttribute(`${axis}1`));
+							const b = Number(line.getAttribute(`${axis}2`));
+							const mid = (a + b) / 2;
+							tl.from(
+								line,
+								{ attr: { [`${axis}1`]: mid, [`${axis}2`]: mid }, duration: 0.7 },
+								i === 0 ? at : '<0.08'
+							);
+						});
+					};
+					drawFromCenter('.cs-guide-h', 'x', '-=0.35');
+					drawFromCenter('.cs-guide-v', 'y', '<0.1');
+
+					tl.from('.cs-logo', { opacity: 0, scale: 0.9, transformOrigin: '50% 50%', duration: 0.6 }, '-=0.4')
 						.from('.cs-zone', { opacity: 0, scale: 0.82, transformOrigin: '50% 50%', duration: 0.7, ease: 'expo.out' }, '-=0.2');
 
 					gsap.utils.toArray<SVGGElement>('.cs-margin').forEach((g, i) => {
@@ -342,7 +368,8 @@
 							g,
 							{
 								opacity: 0,
-								scale: 0,
+								// Never exactly 0 (see the note above about Safari and non-scaling strokes)
+								scale: 0.25,
 								transformOrigin: marginOrigin[side],
 								duration: 0.5,
 								ease: 'back.out(1.6)'
