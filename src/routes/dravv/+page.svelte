@@ -161,7 +161,7 @@
 				threshold: 0.2
 			}}
 		>
-			<Logos logos={brand.logos} accent={brand.accent} />
+			<Logos logos={brand.logos} accent={brand.accent} colors={brand.colors} />
 		</div>
 
 		<!-- Colors — GSAP controlled, bar rise animation -->
@@ -214,7 +214,7 @@
 				threshold: 0.2
 			}}
 		>
-			<Typography fonts={brand.typography} accent={brand.accent} />
+			<Typography fonts={brand.typography} accent={brand.accent} colors={brand.colors} />
 		</div>
 
 		<!-- Cursor demo -->

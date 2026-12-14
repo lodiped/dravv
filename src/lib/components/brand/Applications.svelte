@@ -9,15 +9,18 @@
 	import { cursorText } from '$lib/cursor.svelte';
 	import { lang } from '$lib/lang.svelte';
 	import { Info } from '@lucide/svelte';
-	import { brandTones, rgba, toHex } from '$lib/brands/palette';
-	import type { BrandApplication, BrandColor } from '$lib/brands/types';
+	import { brandTones, contrastRatio, parseHex, pickContrast, rgba, toHex } from '$lib/brands/palette';
+	import type { RGB } from '$lib/brands/palette';
+	import type { BrandApplication, BrandApplicationVariant, BrandColor } from '$lib/brands/types';
 
 	gsap.registerPlugin(ScrollTrigger);
 
 	let {
 		applications = [],
+		variants = [],
 		colors = [],
-		accent = '#10B981',
+		accent,
+		background,
 		downloadAllHref = '',
 		monochromeSrc = '',
 		monoDark = '#000000',
@@ -25,11 +28,16 @@
 		photoSrc = ''
 	}: {
 		applications?: BrandApplication[];
+		/** Logo versions shown as tabs; each application picks one with its `variant`. */
+		variants?: BrandApplicationVariant[];
 		colors: BrandColor[];
-		accent?: string;
+		accent: string;
+		/** Page background (hex). Set it on light pages: text and cards flip to read on it. */
+		background?: string;
 		downloadAllHref?: string;
-		/** SVG used for the black/white band. Defaults to the first application's src. */
+		/** SVG used for the black/white band. Defaults to the first application of the active tab. */
 		monochromeSrc?: string;
+		/** Black/white band: pure black and white by definition of a monochrome version. */
 		monoDark?: string;
 		monoLight?: string;
 		/** Photo-background example. Defaults to `foto.png` in the same folder as the applications. */
@@ -37,6 +45,41 @@
 	} = $props();
 
 	let isPt = $derived(lang.value !== 'en');
+
+	// ── Variants (tabs) ───────────────────────────────────────────────────────
+
+	/** Tabs only when there are at least two versions that actually have applications. */
+	let tabs = $derived(variants.filter((v) => applications.some((a) => a.variant === v.id)));
+	let chosenVariant = $state<string | null>(null);
+	let activeVariant = $derived(
+		tabs.length > 1 ? (tabs.find((t) => t.id === chosenVariant) ?? tabs[0]).id : null
+	);
+	let visibleApps = $derived(
+		activeVariant ? applications.filter((a) => a.variant === activeVariant) : applications
+	);
+	let gridEl = $state<HTMLElement | null>(null);
+
+	function selectVariant(id: string) {
+		if (id === activeVariant) return;
+		chosenVariant = id;
+		// The new cards fade up in a quick stagger (the scroll entrance already ran).
+		requestAnimationFrame(() => {
+			const cards = gridEl?.querySelectorAll<HTMLElement>('.aplic-card');
+			if (!cards?.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+			gsap.fromTo(
+				cards,
+				{ opacity: 0, y: 24 },
+				{
+					opacity: 1,
+					y: 0,
+					duration: 0.5,
+					stagger: 0.07,
+					ease: 'power3.out',
+					clearProps: 'opacity,transform'
+				}
+			);
+		});
+	}
 
 	// ── Photo-background example (aplic/foto.png by convention) ──────────────
 
@@ -72,20 +115,28 @@
 		return () => ctx.revert();
 	});
 
-	let tones = $derived(brandTones(colors, accent));
+	let tones = $derived(brandTones(colors, accent, background));
 	let photoText = $derived({ soft: rgba(tones.ink, 0.65), accent: toHex(tones.accent) });
-	let monoBase = $derived(monochromeSrc || applications[0]?.src || '');
+	let surfaceHex = $derived(toHex(tones.surface));
+	let tabColors = $derived({
+		accent: toHex(tones.accent),
+		onAccent: toHex(pickContrast(tones.accent, tones.ink, tones.surface)),
+		idleBg: rgba(tones.ink, 0.03),
+		idleLine: rgba(tones.ink, 0.18),
+		idleText: rgba(tones.ink, 0.8)
+	});
+	let monoBase = $derived(monochromeSrc || visibleApps[0]?.src || '');
 	let showMono = $derived(monoBase.toLowerCase().endsWith('.svg'));
 	let brandSlug = $derived(applications[0]?.id.split('-')[0] || 'logo');
 	let monoItems = $derived([
 		{
-			id: `${brandSlug}-negative`,
+			id: `${brandSlug}-${activeVariant ?? 'logo'}-negative`,
 			bg: monoDark,
 			fg: monoLight,
 			name: { pt: 'Negativo', en: 'Negative' }
 		},
 		{
-			id: `${brandSlug}-positive`,
+			id: `${brandSlug}-${activeVariant ?? 'logo'}-positive`,
 			bg: monoLight,
 			fg: monoDark,
 			name: { pt: 'Positivo', en: 'Positive' }
@@ -106,9 +157,14 @@
 		});
 	}
 
+	/** Position of the open application inside the active tab, for the counter and arrows. */
+	let modalPos = $derived(selectedApp ? visibleApps.indexOf(selectedApp) : -1);
+
 	function stepModal(delta: number) {
-		if (selectedIndex === null || applications.length <= 1) return;
-		const next = (selectedIndex + delta + applications.length) % applications.length;
+		if (selectedIndex === null || visibleApps.length <= 1) return;
+		const pos = Math.max(0, modalPos);
+		const nextApp = visibleApps[(pos + delta + visibleApps.length) % visibleApps.length];
+		const next = applications.indexOf(nextApp);
 		goto('', {
 			state: { ...page.state, applicationIndex: next },
 			shallow: true,
@@ -202,29 +258,40 @@
 		}
 	}
 
-	function parseHex(hex: string): [number, number, number] | null {
-		const clean = hex.trim().replace('#', '');
-		if (clean.length === 3) {
-			return [
-				parseInt(clean[0] + clean[0], 16),
-				parseInt(clean[1] + clean[1], 16),
-				parseInt(clean[2] + clean[2], 16)
-			];
-		}
-		if (clean.length === 6) {
-			const r = parseInt(clean.slice(0, 2), 16);
-			const g = parseInt(clean.slice(2, 4), 16);
-			const b = parseInt(clean.slice(4, 6), 16);
-			if (Number.isNaN(r) || Number.isNaN(g) || Number.isNaN(b)) return null;
-			return [r, g, b];
-		}
-		return null;
+	/** Text color for a card background: the brand's lightest or darkest tone, whichever reads. */
+	function fgOn(hex: string): string {
+		const bg = parseHex(hex) ?? tones.surface;
+		return toHex(pickContrast(bg, tones.ink, tones.surface));
 	}
 
-	function isLightHex(hex: string): boolean {
-		const rgb = parseHex(hex);
-		if (!rgb) return false;
-		return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255 > 0.6;
+	/** Every hex color used in an SVG (fill, stroke, stop-color, style blocks). */
+	function extractSvgHexColors(svgText: string): RGB[] {
+		const found = new Set<string>();
+		for (const m of svgText.matchAll(/#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b/g)) found.add(m[0]);
+		return [...found].map((h) => parseHex(h)).filter((c): c is RGB => c !== null);
+	}
+
+	/**
+	 * Background for an application without `backgroundColor`: the brand color (or darkest /
+	 * lightest tone) whose worst contrast against the logo's own colors is the highest.
+	 */
+	function pickBestBackground(svgColors: RGB[]): string {
+		if (svgColors.length === 0) return surfaceHex;
+		const candidates: RGB[] = [
+			...colors.map((c) => parseHex(c.value)).filter((c): c is RGB => c !== null),
+			tones.surface,
+			tones.ink
+		];
+		let best = tones.surface;
+		let bestScore = -1;
+		for (const c of candidates) {
+			const score = Math.min(...svgColors.map((sc) => contrastRatio(c, sc)));
+			if (score > bestScore) {
+				bestScore = score;
+				best = c;
+			}
+		}
+		return toHex(best);
 	}
 
 	function cardSpanClass(index: number, total: number): string {
@@ -256,6 +323,25 @@
 		return `data:image/svg+xml;utf8,${encodeURIComponent(result)}`;
 	}
 
+	// Black/white band: flattened copies of the active tab's first SVG (fetched once per tab).
+	$effect(() => {
+		const base = monoBase;
+		const items = monoItems;
+		if (!showMono || items.every((m) => resolvedSrcs[m.id])) return;
+		let cancelled = false;
+		fetch(asset(base))
+			.then((res) => (res.ok ? res.text() : null))
+			.then((svgText) => {
+				if (!svgText || cancelled) return;
+				const flat = Object.fromEntries(items.map((m) => [m.id, flattenSvg(svgText, m.fg)]));
+				resolvedSrcs = { ...resolvedSrcs, ...flat };
+			})
+			.catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+	});
+
 	onMount(() => {
 		if (!sectionEl || applications.length === 0) return;
 
@@ -267,18 +353,6 @@
 			const srcResults: Array<readonly [string, string]> = [];
 			const pngResults: Array<readonly [string, string]> = [];
 
-			const monoTask = showMono
-				? fetch(asset(monoBase))
-						.then((res) => (res.ok ? res.text() : null))
-						.then((svgText) => {
-							if (!svgText) return;
-							for (const mono of monoItems) {
-								srcResults.push([mono.id, flattenSvg(svgText, mono.fg)]);
-							}
-						})
-						.catch(() => {})
-				: Promise.resolve();
-
 			if (photoCandidate) {
 				fetch(asset(photoCandidate), { method: 'HEAD' })
 					.then((res) => {
@@ -287,14 +361,15 @@
 					.catch(() => {});
 			}
 
-			await monoTask;
 			await Promise.all(
 				applications.map(async (app) => {
 					const needsRecolor = Boolean(app.logoColor || app.subtextColor);
 					const needsBg = !app.backgroundColor;
 					const isSvg = app.src.toLowerCase().endsWith('.svg');
 
-					if (isSvg && !needsRecolor) {
+					if (app.png) {
+						pngResults.push([app.id, app.png]);
+					} else if (isSvg && !needsRecolor) {
 						const pngCandidate = app.src.replace(/\.svg$/i, '.png');
 						try {
 							const headRes = await fetch(asset(pngCandidate), { method: 'HEAD' });
@@ -312,14 +387,14 @@
 					}
 
 					if (!isSvg) {
-						bgResults.push([app.id, app.backgroundColor ?? colors[0]?.value ?? '#111111']);
+						bgResults.push([app.id, app.backgroundColor ?? colors[0]?.value ?? surfaceHex]);
 						return;
 					}
 
 					try {
 						const res = await fetch(asset(app.src));
 						if (!res.ok) {
-							bgResults.push([app.id, app.backgroundColor ?? colors[0]?.value ?? '#111111']);
+							bgResults.push([app.id, app.backgroundColor ?? colors[0]?.value ?? surfaceHex]);
 							return;
 						}
 						const svgText = await res.text();
@@ -333,14 +408,14 @@
 							bgResults.push([app.id, app.backgroundColor!]);
 						}
 					} catch {
-						bgResults.push([app.id, app.backgroundColor ?? colors[0]?.value ?? '#111111']);
+						bgResults.push([app.id, app.backgroundColor ?? colors[0]?.value ?? surfaceHex]);
 					}
 				})
 			);
 
 			if (!cancelled) {
 				resolvedBgs = Object.fromEntries(bgResults);
-				resolvedSrcs = Object.fromEntries(srcResults);
+				resolvedSrcs = { ...resolvedSrcs, ...Object.fromEntries(srcResults) };
 				resolvedPngs = Object.fromEntries(pngResults);
 			}
 		})();
@@ -411,7 +486,7 @@
 	});
 </script>
 
-{#snippet downloadButtons(app: BrandApplication, bg: string, light: boolean, label: string)}
+{#snippet downloadButtons(app: BrandApplication, bg: string, label: string)}
 	<div
 		class="flex items-center gap-1.5 opacity-100 transition duration-200 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
 	>
@@ -431,9 +506,7 @@
 					e.stopPropagation();
 					cursorText.value = bg.toUpperCase();
 				}}
-				class="border border-current/25 px-2.5 py-1 transition hover:border-current lg:cursor-none {light
-					? 'text-black/80'
-					: 'text-white/80'}"
+				class="border border-current/25 px-2.5 py-1 transition hover:border-current lg:cursor-none text-(color:--fg)/80"
 			>
 				↓ PNG
 			</button>
@@ -454,9 +527,7 @@
 				e.stopPropagation();
 				cursorText.value = bg.toUpperCase();
 			}}
-			class="border border-current/25 px-2.5 py-1 transition hover:border-current lg:cursor-none {light
-				? 'text-black/80'
-				: 'text-white/80'}"
+			class="border border-current/25 px-2.5 py-1 transition hover:border-current lg:cursor-none text-(color:--fg)/80"
 		>
 			↓ SVG
 		</button>
@@ -467,40 +538,67 @@
 	<div class="overflow-x-clip">
 		<section use:sectionEntrance={'right'} bind:this={sectionEl} class="flex w-full flex-col gap-10 overflow-x-clip py-28 md:py-40">
 			<div class="aplic-head mx-auto flex w-full max-w-6xl flex-col gap-2 px-6 md:px-12">
-				<h2 class="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+				<h2 class="text-2xl font-semibold tracking-tight sm:text-3xl" style:color={toHex(tones.ink)}>
 					{isPt ? 'Aplicações da Marca' : 'Brand Applications'}
 				</h2>
+
+				{#if tabs.length > 1}
+					<div
+						role="tablist"
+						aria-label={isPt ? 'Versões da logo' : 'Logo versions'}
+						class="mt-4 flex flex-wrap gap-2"
+					>
+						{#each tabs as tab (tab.id)}
+							{@const active = tab.id === activeVariant}
+							<button
+								type="button"
+								role="tab"
+								aria-selected={active}
+								onclick={() => selectVariant(tab.id)}
+								onmouseenter={() => (cursorText.value = (isPt ? tab.name.pt : tab.name.en).toUpperCase())}
+								onmouseleave={() => (cursorText.value = 'DRAVV')}
+								style:background-color={active ? tabColors.accent : tabColors.idleBg}
+								style:border-color={active ? tabColors.accent : tabColors.idleLine}
+								style:color={active ? tabColors.onAccent : tabColors.idleText}
+								class="border px-4 py-2 text-xs font-medium tracking-[0.18em] uppercase transition hover:opacity-80 lg:cursor-none"
+							>
+								{isPt ? tab.name.pt : tab.name.en}
+							</button>
+						{/each}
+					</div>
+				{/if}
 			</div>
 
-			<div class="mx-auto grid w-full max-w-6xl grid-cols-6 gap-8 px-6 sm:gap-10 md:px-12 lg:gap-12">
-				{#each applications as app, idx (app.id)}
-					{@const bg = app.backgroundColor ?? resolvedBgs[app.id] ?? '#171717'}
-					{@const light = isLightHex(bg)}
+			<div
+				bind:this={gridEl}
+				role={tabs.length > 1 ? 'tabpanel' : undefined}
+				class="mx-auto grid w-full max-w-6xl grid-cols-6 gap-8 px-6 sm:gap-10 md:px-12 lg:gap-12"
+			>
+				{#each visibleApps as app, idx (app.id)}
+					{@const bg = app.backgroundColor ?? resolvedBgs[app.id] ?? surfaceHex}
 					{@const matchedColor = colors.find((c) => c.value.toUpperCase() === bg.toUpperCase())}
 					<div
 						role="button"
 						tabindex="0"
-						onclick={() => openModal(idx)}
+						onclick={() => openModal(applications.indexOf(app))}
 						onkeydown={(e) => {
 							if (e.key === 'Enter' || e.key === ' ') {
 								e.preventDefault();
-								openModal(idx);
+								openModal(applications.indexOf(app));
 							}
 						}}
 						onmouseenter={() => (cursorText.value = bg.toUpperCase())}
 						onmouseleave={() => (cursorText.value = 'DRAVV')}
-						style="background-color: {bg};"
+						style="background-color: {bg}; --fg: {fgOn(bg)};"
 						class="aplic-card group relative flex min-h-72 flex-col justify-between p-8 text-left shadow-[0_24px_60px_-20px_rgba(0,0,0,0.45)] sm:min-h-80 sm:p-10 lg:cursor-none {cardSpanClass(
 							idx,
-							applications.length
+							visibleApps.length
 						)}"
 					>
 						<div
-							class="aplic-meta flex min-h-6 items-center justify-end text-[10px] tracking-[0.22em] uppercase {light
-								? 'text-black/45'
-								: 'text-white/45'}"
+							class="aplic-meta flex min-h-6 items-center justify-end text-[10px] tracking-[0.22em] uppercase text-(color:--fg)/45"
 						>
-							{@render downloadButtons(app, bg, light, String(idx + 1))}
+							{@render downloadButtons(app, bg, String(idx + 1))}
 						</div>
 
 						<div class="flex flex-1 items-center justify-center py-6">
@@ -512,9 +610,7 @@
 						</div>
 
 						<div
-							class="aplic-meta flex items-center justify-between gap-2 pt-4 text-[10px] tracking-wider uppercase {light
-								? 'text-black/65'
-								: 'text-white/65'}"
+							class="aplic-meta flex items-center justify-between gap-2 pt-4 text-[10px] tracking-wider uppercase text-(color:--fg)/65"
 						>
 							<span>
 								{app.name
@@ -536,7 +632,6 @@
 			{#if showMono}
 				<div class="mx-auto grid w-full max-w-6xl grid-cols-1 px-6 sm:grid-cols-2 md:px-12">
 					{#each monoItems as mono (mono.id)}
-						{@const light = isLightHex(mono.bg)}
 						{@const monoName = isPt ? mono.name.pt : mono.name.en}
 						<div
 							role="group"
@@ -544,15 +639,14 @@
 							onmouseenter={() => (cursorText.value = mono.bg.toUpperCase())}
 							onmouseleave={() => (cursorText.value = 'DRAVV')}
 							style:background-color={mono.bg}
+							style:--fg={fgOn(mono.bg)}
 							class="aplic-card group relative flex min-h-80 flex-col justify-between p-8 sm:min-h-96 sm:p-10 lg:cursor-none lg:p-12"
 						>
 							<div
-								class="aplic-meta flex items-center justify-between text-[10px] tracking-[0.22em] uppercase {light
-									? 'text-black/45'
-									: 'text-white/45'}"
+								class="aplic-meta flex items-center justify-between text-[10px] tracking-[0.22em] uppercase text-(color:--fg)/45"
 							>
 								<span>{monoName}</span>
-								{@render downloadButtons({ id: mono.id, src: monoBase }, mono.bg, light, monoName)}
+								{@render downloadButtons({ id: mono.id, src: monoBase }, mono.bg, monoName)}
 							</div>
 
 							<div class="aplic-logo flex flex-1 items-center justify-center py-6">
@@ -566,9 +660,7 @@
 							</div>
 
 							<div
-								class="aplic-meta flex items-center justify-between gap-2 pt-4 text-[10px] tracking-wider uppercase {light
-									? 'text-black/65'
-									: 'text-white/65'}"
+								class="aplic-meta flex items-center justify-between gap-2 pt-4 text-[10px] tracking-wider uppercase text-(color:--fg)/65"
 							>
 								<span>BG {mono.bg.toUpperCase()}</span>
 								<span>Logo {mono.fg.toUpperCase()}</span>
@@ -623,7 +715,10 @@
 						download
 						onmouseenter={() => (cursorText.value = isPt ? 'BAIXAR ZIP' : 'DOWNLOAD ZIP')}
 						onmouseleave={() => (cursorText.value = 'DRAVV')}
-						class="border border-white/15 bg-neutral-950 px-6 py-3 text-xs font-medium tracking-[0.2em] text-white uppercase transition hover:border-white/40 hover:bg-white hover:text-black lg:cursor-none"
+						style:border-color={toHex(tones.accent)}
+						style:background-color={toHex(tones.accent)}
+						style:color={toHex(pickContrast(tones.accent, tones.ink, tones.surface))}
+						class="border px-6 py-3 text-xs font-medium tracking-[0.2em] uppercase transition hover:opacity-80 lg:cursor-none"
 					>
 						↓ {isPt ? 'Baixar todas as logos (ZIP)' : 'Download all logos (ZIP)'}
 					</a>
@@ -636,8 +731,7 @@
 <svelte:window onkeydown={handleModalKey} />
 
 {#if selectedApp && selectedIndex !== null}
-	{@const modalBg = selectedApp.backgroundColor ?? resolvedBgs[selectedApp.id] ?? '#171717'}
-	{@const modalLight = isLightHex(modalBg)}
+	{@const modalBg = selectedApp.backgroundColor ?? resolvedBgs[selectedApp.id] ?? surfaceHex}
 	{@const modalColor = colors.find((c) => c.value.toUpperCase() === modalBg.toUpperCase())}
 	<div
 		role="dialog"
@@ -664,19 +758,16 @@
 				e.stopPropagation();
 				cursorText.value = modalBg.toUpperCase();
 			}}
-			style="background-color: {modalBg};"
+			style="background-color: {modalBg}; --fg: {fgOn(modalBg)};"
 			class="relative flex h-[86dvh] w-full max-w-5xl flex-col justify-between p-6 shadow-2xl sm:p-8"
 		>
 			<div
-				class="flex items-center justify-between text-xs tracking-[0.2em] uppercase {modalLight
-					? 'text-black/65'
-					: 'text-white/65'}"
+				class="flex items-center justify-between text-xs tracking-[0.2em] uppercase text-(color:--fg)/65"
 			>
 				<span>
-					{String(selectedIndex + 1).padStart(2, '0')} / {String(applications.length).padStart(
-						2,
-						'0'
-					)}
+					{String(Math.max(0, modalPos) + 1).padStart(2, '0')} / {String(
+						visibleApps.length
+					).padStart(2, '0')}
 				</span>
 
 				<button
@@ -702,9 +793,7 @@
 			</div>
 
 			<div
-				class="flex items-center justify-between gap-4 text-xs tracking-wider uppercase {modalLight
-					? 'text-black/75'
-					: 'text-white/75'}"
+				class="flex items-center justify-between gap-4 text-xs tracking-wider uppercase text-(color:--fg)/75"
 			>
 				<span>
 					{selectedApp.name
@@ -750,7 +839,7 @@
 					>
 						↓ {isPt ? 'Baixar SVG' : 'Download SVG'}
 					</button>
-					{#if applications.length > 1}
+					{#if visibleApps.length > 1}
 						<button
 							type="button"
 							aria-label={isPt ? 'Anterior' : 'Previous'}

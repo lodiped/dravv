@@ -16,6 +16,7 @@
 	import BrandFooter from '$lib/components/brand/BrandFooter.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
 	import { refreshScrollTriggersOnResize } from '$lib/scrollRefresh';
+	import { repaintWhenBrandFontsLoad } from '$lib/brandFonts';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { checkLang, lang } from '$lib/lang.svelte';
 	import brand from '$lib/brands/rovaro.json';
@@ -125,6 +126,7 @@
 		checkLang();
 		cursorText.value = 'DRAVV';
 		const stopScrollRefresh = refreshScrollTriggersOnResize();
+		const stopFontRepaint = repaintWhenBrandFontsLoad(mainEl, brand.typography);
 
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		let morphCtx: gsap.Context | null = null;
@@ -338,6 +340,7 @@
 			morphCtx?.revert();
 			storyCtx?.revert();
 			stopScrollRefresh();
+			stopFontRepaint();
 			cursorText.value = 'DRAVV';
 		};
 	});
@@ -345,6 +348,11 @@
 
 <svelte:head>
 	<title>{brand.name}</title>
+	<!-- Preconnect so the CDN font files start downloading sooner on a first visit. -->
+	<link rel="preconnect" href="https://use.typekit.net" crossorigin="anonymous" />
+	<link rel="preconnect" href="https://p.typekit.net" crossorigin="anonymous" />
+	<link rel="preconnect" href="https://fonts.googleapis.com" />
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
 	<link rel="stylesheet" href="https://use.typekit.net/mnz2hhy.css" />
 	<link
 		rel="stylesheet"
@@ -429,7 +437,7 @@
 		>
 			<p>
 				Em sua construção visual, incorporamos elementos que fazem referência aos dois principais
-				universos gastronômicos da Rovaro. A faca, posicionada abaixo das letras “OV”, remete à
+				universos gastronômicos da Rovaro. A faca remete à
 				qualidade dos cortes de carne, enquanto a construção da letra “O”, que faz alusão a um
 				hambúrguer entre duas fatias de pão, representa os lanches e resgata a qualidade que o
 				público já conhece da trajetória da Comendador Burguer.
@@ -447,7 +455,7 @@
 	</section>
 
 	<!-- Colors -->
-	<Colors colors={brand.colors} />
+	<Colors colors={brand.colors} accent={brand.accent} />
 
 	<!-- Applications -->
 	<Applications
@@ -469,9 +477,11 @@
 	<MinimumSize items={brand.minimumSize} accent={brand.accent} colors={brand.colors} />
 
 	<!-- Misuse -->
-	<Misuse items={brand.misuse} accent={brand.accent} colors={brand.colors} background={terracota} />
+	<Misuse items={brand.misuse} accent={brand.accent} colors={brand.colors} background={terracota}
+		effectsBackground="#000000"
+	/>
 	<!-- Mockups -->
-	<Mockups mockups={brand.mockups} accent={brand.accent} />
+	<Mockups mockups={brand.mockups} accent={brand.accent} colors={brand.colors} />
 
 	<!-- Archetypes -->
 	<Archetypes archetypes={brand.archetypes} accent={brand.accent} colors={brand.colors} />
@@ -486,7 +496,7 @@
 			threshold: 0.15
 		}}
 	>
-		<Typography fonts={brand.typography} accent={brand.accent} />
+		<Typography fonts={brand.typography} accent={brand.accent} colors={brand.colors} />
 	</div>
 
 

@@ -46,7 +46,12 @@ export interface BrandTones {
 	muted: RGB;
 }
 
-export function brandTones(colors: BrandColor[], accent: string): BrandTones {
+export function brandTones(
+	colors: BrandColor[],
+	accent: string,
+	/** The page background the section sits on. Without it the page is assumed dark (surface). */
+	background?: string
+): BrandTones {
 	const accentRgb = parseHex(accent) ?? [128, 128, 128];
 	const parsed = parseBrandColors(colors);
 	const byLuminance = [...parsed].sort((a, b) => a.lum - b.lum);
@@ -61,6 +66,14 @@ export function brandTones(colors: BrandColor[], accent: string): BrandTones {
 	const ink = lightest && lightest.lum > 0.65 ? lightest.rgb : mix(accentRgb, WHITE, 0.92);
 
 	const muted = parsed.find((c) => c.role === 'muted')?.rgb ?? mix(ink, surface, 0.5);
+
+	// A given page background becomes the surface; text (ink) is whichever brand tone reads on
+	// it. So a light page (e.g. white) gets dark text and light cards, with no extra props.
+	const page = background ? parseHex(background) : null;
+	if (page) {
+		const text = pickContrast(page, ink, surface);
+		return { accent: accentRgb, surface: page, ink: text, muted: mix(text, page, 0.5) };
+	}
 
 	return { accent: accentRgb, surface, ink, muted };
 }

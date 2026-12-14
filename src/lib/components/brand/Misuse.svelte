@@ -5,8 +5,10 @@
 	import gsap from 'gsap';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import { lang } from '$lib/lang.svelte';
+	import { Info } from '@lucide/svelte';
 	import {
 		STATUS_COLORS,
+		accentOn,
 		brandTones,
 		contrastRatio,
 		parseHex,
@@ -23,11 +25,17 @@
 		items = [],
 		accent,
 		colors = [],
-		background
+		background,
+		effectsSrc = '',
+		effectsBackground
 	}: {
 		items?: BrandMisuse[];
 		accent: string;
 		colors?: BrandColor[];
+		/** "Effects" example (glow, metal, bevel…). Defaults to `chatgpt.png` in the misuse folder. */
+		effectsSrc?: string;
+		/** Background behind the effects example (hex). Defaults to the brand's darkest tone. */
+		effectsBackground?: string;
 		/** Section background (hex). Optional: without it the section keeps the page background; with it, the items inside take this color too. */
 		background?: string;
 	} = $props();
@@ -56,6 +64,84 @@
 	}
 
 	const text = (t: { pt: string; en: string }) => (isPt ? t.pt : t.en);
+
+	// ── Effects example (misuse/chatgpt.png by convention) ────────────────────
+
+	let effectsCandidate = $derived(
+		effectsSrc || (items[0] ? items[0].src.replace(/[^/]+$/, 'chatgpt.png') : '')
+	);
+	/** Set once the image is confirmed to exist, so brands without one show nothing. */
+	let effectsUrl = $state<string | null>(null);
+	let effectsEl = $state<HTMLElement | null>(null);
+
+	$effect(() => {
+		const candidate = effectsCandidate;
+		if (!candidate) return;
+		let cancelled = false;
+		fetch(asset(candidate), { method: 'HEAD' })
+			.then((res) => {
+				if (res.ok && !cancelled) effectsUrl = asset(candidate);
+			})
+			.catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+	});
+
+	/** The effects image has a transparent background and glows: it sits on the brand's darkest tone. */
+	let effects = $derived.by(() => {
+		const bg = (effectsBackground && parseHex(effectsBackground)) || tones.surface;
+		const fg = pickContrast(bg, tones.ink, tones.surface);
+		const error = parseHex(STATUS_COLORS.error)!;
+		return {
+			bg: toHex(bg),
+			border: rgba(fg, 0.14),
+			badge: contrastRatio(bg, error) < 3 ? toHex(fg) : 'none',
+			icon: toHex(accentOn(theme.card, colors, accent))
+		};
+	});
+
+	// Mounts after the HEAD check, so its entrance lives here: same "stamp" as the cards.
+	$effect(() => {
+		const el = effectsEl;
+		if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+		const ctx = gsap.context(() => {
+			const frame = el.querySelector<HTMLElement>('.misuse-effects-frame');
+			const x = el.querySelector<SVGElement>('.misuse-x');
+			const caption = el.querySelector<HTMLElement>('figcaption');
+			const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+			if (frame) {
+				tl.from(frame, {
+					opacity: 0,
+					y: -36,
+					rotate: -2,
+					scale: 1.03,
+					transformOrigin: '50% 0%',
+					duration: 0.6,
+					ease: 'power3.out'
+				});
+			}
+			if (x) {
+				tl.from(
+					x,
+					{ opacity: 0, scale: 2.6, rotate: -18, transformOrigin: '50% 50%', duration: 0.22, ease: 'power4.in' },
+					'-=0.05'
+				);
+			}
+			if (frame) {
+				tl.addLabel('hit')
+					.fromTo(
+						frame,
+						{ borderColor: STATUS_COLORS.error },
+						{ borderColor: effects.border, duration: 0.7, ease: 'power2.out' },
+						'hit'
+					)
+					.to(frame, { keyframes: { x: [-7, 6, -4, 2, 0] }, duration: 0.4, ease: 'power1.out' }, 'hit');
+			}
+			if (caption) tl.from(caption, { opacity: 0, x: 24, duration: 0.6, ease: 'power3.out' }, '-=0.4');
+		}, el);
+		return () => ctx.revert();
+	});
 
 	// ── Entrance ──────────────────────────────────────────────────────────────
 
@@ -181,6 +267,59 @@
 					</figure>
 				{/each}
 			</div>
+
+			{#if effectsUrl}
+				<!-- Effects example (e.g. an AI-generated "upgrade"): what not to do, with a note -->
+				<figure bind:this={effectsEl} class="flex flex-col gap-6">
+					<div
+						class="misuse-effects-frame relative flex items-center justify-center border px-8 py-14 sm:px-16 sm:py-20"
+						style:background-color={effects.bg}
+						style:border-color={effects.border}
+					>
+						<img
+							src={effectsUrl}
+							alt={isPt
+								? 'Logo com brilhos, reflexos e efeito metálico'
+								: 'Logo with glows, reflections and a metallic effect'}
+							loading="lazy"
+							class="block h-auto w-full max-w-3xl"
+						/>
+						<svg
+							viewBox="0 0 24 24"
+							class="misuse-x absolute top-4 left-4 h-7 w-7"
+							fill="none"
+							stroke={STATUS_COLORS.error}
+							stroke-width="2.5"
+							stroke-linecap="round"
+							aria-hidden="true"
+						>
+							<circle cx="12" cy="12" r="10.5" stroke-width="1.5" fill={effects.badge} />
+							<path d="M8 8l8 8M16 8l-8 8" />
+						</svg>
+					</div>
+					<figcaption class="flex items-start gap-3">
+						<Info
+							class="mt-0.5 h-8 w-8 shrink-0 opacity-70"
+							strokeWidth={2}
+							color={effects.icon}
+							aria-hidden="true"
+						/>
+						<span class="block w-full text-sm leading-relaxed" style:color={theme.soft}>
+							{#if isPt}
+								Não aplique efeitos na logo: brilhos, reflexos, texturas metálicas, chanfros, sombras
+								ou degradês. Ferramentas de IA costumam "embelezar" a marca assim (este exemplo foi
+								gerado no ChatGPT), mas o resultado deixa de ser a marca. A logo é sempre aplicada
+								chapada, nas cores oficiais.
+							{:else}
+								Don't add effects to the logo: glows, reflections, metallic textures, bevels,
+								shadows or gradients. AI tools often "dress up" a brand this way (this example was
+								made with ChatGPT), but the result is no longer the brand. The logo is always applied
+								flat, in the official colors.
+							{/if}
+						</span>
+					</figcaption>
+				</figure>
+			{/if}
 			</div>
 		</section>
 	</div>

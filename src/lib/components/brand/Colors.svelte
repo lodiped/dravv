@@ -5,24 +5,28 @@
 	import { cursorText } from '$lib/cursor.svelte';
 	import { lang } from '$lib/lang.svelte';
 	import type { BrandColor } from '$lib/brands/types';
+	import { brandTones, parseHex, pickContrast, toHex } from '$lib/brands/palette';
 
 	gsap.registerPlugin(ScrollTrigger);
 
-	let { colors }: { colors: BrandColor[] } = $props();
+	let { colors, accent }: { colors: BrandColor[]; accent: string } = $props();
+
+	let tones = $derived(brandTones(colors, accent));
+	/** Text on a stripe: the brand's lightest or darkest tone, whichever reads on it. */
+	const fgOn = (hex: string) =>
+		toHex(pickContrast(parseHex(hex) ?? tones.surface, tones.ink, tones.surface));
 
 	let isPt = $derived(lang.value !== 'en');
 	let copiedValue = $state<string | null>(null);
 	let colorSectionEl: HTMLElement;
+	let titleEl = $state<HTMLElement | null>(null);
 
-	function isLightHex(hex: string): boolean {
-		const clean = hex.replace('#', '');
-		if (clean.length !== 6) return false;
-		const r = parseInt(clean.slice(0, 2), 16);
-		const g = parseInt(clean.slice(2, 4), 16);
-		const b = parseInt(clean.slice(4, 6), 16);
-		const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-		return luminance > 0.6;
-	}
+	/** Title over the first color, readable on it. */
+	let titleColor = $derived.by(() => {
+		const first = colors[0] && parseHex(colors[0].value);
+		if (!first) return null;
+		return toHex(pickContrast(first, tones.ink, tones.surface));
+	});
 
 	async function copyText(text: string) {
 		try {
@@ -57,8 +61,11 @@
 				const count = bars.length;
 				if (count === 0) return;
 
-				// Initial state: off-screen right on desktop, off-screen bottom on mobile
+				// Initial state: the first color already fills the section (it scrolls in like a normal
+				// section, with the title on it); the others wait off-screen right (desktop) or bottom
+				// (mobile). Layers: first color < title < every other color, so they pass over the title.
 				bars.forEach((bar, i) => {
+					const first = i === 0;
 					gsap.set(
 						bar,
 						isMobile
@@ -66,36 +73,40 @@
 									position: 'absolute',
 									left: 0,
 									right: 0,
-									top: '100%',
+									top: first ? 0 : '100%',
 									width: '100%',
-									height: `${100 / (i + 1)}%`,
-									zIndex: i + 1
+									height: first ? '100%' : `${100 / (i + 1)}%`,
+									zIndex: first ? 0 : i + 1
 								}
 							: {
 									position: 'absolute',
 									top: 0,
 									bottom: 0,
-									left: '100%',
-									width: `${100 / (i + 1)}%`,
+									left: first ? 0 : '100%',
+									width: first ? '100%' : `${100 / (i + 1)}%`,
 									height: '100%',
-									zIndex: i + 1
+									zIndex: first ? 0 : i + 1
 								}
 					);
 				});
 				gsap.set(texts, { opacity: 0, y: 16 });
+				if (titleEl) gsap.set(titleEl, { autoAlpha: 1 });
 
 				const colorTl = gsap.timeline({
 					scrollTrigger: {
 						trigger: colorSectionEl,
 						start: 'top top',
-						end: `+=${(count + 1) * 65}%`,
+						end: `+=${Math.max(2, count) * 65}%`,
 						pin: true,
+						// GSAP turns pin spacing off when the parent is flex (e.g. Astral); always reserve the scroll.
+						pinSpacing: true,
 						scrub: 0.5,
 					}
 				});
 
-				// Step by step: color 0 fills the screen, each next color enters from right (desktop) or bottom (mobile)
-				for (let k = 0; k < count; k++) {
+				// Step by step from the second color: each enters from the right (desktop) or bottom
+				// (mobile) while the ones already in shrink to share the space, the first one included.
+				for (let k = 1; k < count; k++) {
 					const slicePct = 100 / (k + 1);
 					const stepLabel = `color-${k}`;
 					colorTl.addLabel(stepLabel);
@@ -120,6 +131,10 @@
 						);
 					}
 				}
+
+				// The title sits above the first color, so with few colors a piece of it would stay
+				// visible on that slice: fade it out as the last color lands.
+				if (titleEl) colorTl.to(titleEl, { autoAlpha: 0, duration: 0.4, ease: 'power1.out' }, '-=0.4');
 
 				// Once all colors fill the screen, reveal all text information at the same time
 				colorTl.to(texts, {
@@ -162,8 +177,20 @@
 	bind:this={colorSectionEl}
 	class="relative flex h-dvh w-full flex-col overflow-hidden bg-transparent sm:flex-row"
 >
+	<!-- Section title on the first color; only shown when the scroll animation runs (GSAP reveals it). -->
+	{#if colors.length > 0}
+		<div
+			bind:this={titleEl}
+			class="pointer-events-none invisible absolute inset-0 z-[1] flex items-center justify-center px-6 text-center opacity-0"
+			style:color={titleColor}
+		>
+			<h2 class="text-4xl font-semibold tracking-tight sm:text-6xl md:text-7xl">
+				{isPt ? 'Paleta de Cores' : 'Color Palette'}
+			</h2>
+		</div>
+	{/if}
 	{#each colors as color (color.value + color.role)}
-		{@const light = isLightHex(color.value)}
+		{@const fg = fgOn(color.value)}
 		{@const isCopied =
 			copiedValue === color.value || (color.pantone && copiedValue === color.pantone)}
 		<div
@@ -178,10 +205,8 @@
 			}}
 			onmouseenter={() => (cursorText.value = isPt ? 'COPIAR' : 'COPY')}
 			onmouseleave={() => (cursorText.value = 'DRAVV')}
-			style="background-color: {color.value};"
-			class="color-stripe relative flex flex-1 flex-row items-center justify-between px-5 py-3 text-left sm:h-full sm:flex-col sm:items-stretch sm:justify-between sm:p-6 lg:cursor-none {light
-				? 'text-black'
-				: 'text-white'}"
+			style="background-color: {color.value}; color: {fg};"
+			class="color-stripe relative flex flex-1 flex-row items-center justify-between px-5 py-3 text-left sm:h-full sm:flex-col sm:items-stretch sm:justify-between sm:p-6 lg:cursor-none"
 		>
 			<div class="color-stripe-text flex items-center gap-2 sm:items-start sm:justify-between">
 				<span class="text-xs tracking-wider uppercase opacity-80 sm:text-sm">
@@ -189,9 +214,9 @@
 				</span>
 				{#if isCopied}
 					<span
-						class="px-1.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase {light
-							? 'bg-black text-white'
-							: 'bg-white text-black'}"
+						class="px-1.5 py-0.5 text-[10px] font-semibold tracking-wider uppercase"
+						style:background-color={fg}
+						style:color={color.value}
 					>
 						{isPt ? 'Copiado' : 'Copied'}
 					</span>

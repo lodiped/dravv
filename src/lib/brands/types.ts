@@ -48,8 +48,23 @@ export interface BrandApplication {
 	src: string;
 	name?: LocalizedText;
 	backgroundColor?: string;
+	/**
+	 * Recolors the SVG: `logoColor` replaces the fill of the `.cls-1` class (the mark/wordmark)
+	 * and `subtextColor` the fill of `.cls-2` (tagline). Export the SVG with those two classes
+	 * (Illustrator "Style Attributes" / internal CSS); otherwise the colors are ignored.
+	 */
 	logoColor?: string;
 	subtextColor?: string;
+	/** Which logo version this belongs to (`applicationVariants[].id`), shown as a tab. */
+	variant?: string;
+	/** PNG for the download button when it isn't named like the SVG (`Logo 1.svg` → `Logo 1.png`). */
+	png?: string;
+}
+
+/** A logo version (horizontal, vertical, symbol…): one tab in the Applications block. */
+export interface BrandApplicationVariant {
+	id: string;
+	name: LocalizedText;
 }
 
 export interface BrandMockup {
@@ -165,6 +180,8 @@ export interface BrandData {
 	minimumSize?: BrandMinimumSize[];
 	misuse?: BrandMisuse[];
 	applications?: BrandApplication[];
+	/** Splits `applications` into tabs by their `variant`. Omit for a single grid. */
+	applicationVariants?: BrandApplicationVariant[];
 	mockups?: BrandMockup[];
 	patterns?: BrandPattern[];
 	archetypes?: BrandArchetypeEntry[];

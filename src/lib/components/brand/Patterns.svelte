@@ -5,21 +5,33 @@
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { lang } from '$lib/lang.svelte';
-	import type { BrandPattern } from '$lib/brands/types';
+	import { accentOn, brandTones, parseHex, pickContrast, toHex } from '$lib/brands/palette';
+	import type { BrandColor, BrandPattern } from '$lib/brands/types';
 
 	gsap.registerPlugin(ScrollTrigger);
 
 	let {
 		patterns = [],
-		accent = '#10B981',
+		accent,
+		colors = [],
 		tile = true
 	}: {
 		patterns?: BrandPattern[];
-		accent?: string;
+		accent: string;
+		colors?: BrandColor[];
 		tile?: boolean;
 	} = $props();
 
 	let isPt = $derived(lang.value !== 'en');
+	let tones = $derived(brandTones(colors, accent));
+
+	/** Pattern background: its own color, else the brand's lightest ("light") or darkest tone. */
+	function patternBg(pattern: BrandPattern) {
+		return (
+			(pattern.backgroundColor && parseHex(pattern.backgroundColor)) ||
+			(pattern.surface === 'light' ? tones.ink : tones.surface)
+		);
+	}
 	let toggledIds = $state<Record<string, boolean>>({});
 	let sectionEl = $state<HTMLElement | null>(null);
 
@@ -28,8 +40,7 @@
 	}
 
 	function surfaceStyle(pattern: BrandPattern): string {
-		const bg =
-			pattern.backgroundColor ?? (pattern.surface === 'light' ? '#ebebeb' : '#0a0a0a');
+		const bg = toHex(patternBg(pattern));
 		const toggled = Boolean(toggledIds[pattern.id]);
 
 		if (isTileable(pattern)) {
@@ -107,7 +118,7 @@
 		class="relative flex h-dvh w-full flex-col overflow-hidden bg-transparent sm:flex-row"
 	>
 		{#each patterns as pattern (pattern.id)}
-			{@const isLight = pattern.surface === 'light'}
+			{@const bgRgb = patternBg(pattern)}
 			<div class="pattern-panel relative flex-1 overflow-hidden">
 				<button
 					type="button"
@@ -123,7 +134,8 @@
 					class="pattern-label pointer-events-none absolute inset-x-0 bottom-0 flex items-baseline justify-between gap-4 p-6 sm:p-8"
 				>
 					<h3
-						class="text-sm font-medium sm:text-base {isLight ? 'text-[#111111]' : 'text-white'}"
+						class="text-sm font-medium sm:text-base"
+						style:color={toHex(pickContrast(bgRgb, tones.ink, tones.surface))}
 					>
 						{isPt ? pattern.name.pt : pattern.name.en}
 					</h3>
@@ -133,7 +145,7 @@
 						download
 						onmouseenter={() => (cursorText.value = isPt ? 'BAIXAR' : 'DOWNLOAD')}
 						onmouseleave={() => (cursorText.value = 'DRAVV')}
-						style="color: {accent};"
+						style:color={toHex(accentOn(bgRgb, colors, accent))}
 						class="pointer-events-auto text-[11px] font-medium tracking-wider uppercase transition hover:opacity-75 lg:cursor-none"
 					>
 						↓ PNG

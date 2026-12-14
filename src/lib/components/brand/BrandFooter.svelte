@@ -11,13 +11,13 @@
 	let {
 		logoSrc,
 		brandName,
-		accent = '#10B981',
+		accent,
 		colors = [],
 		downloads
 	}: {
 		logoSrc?: string;
 		brandName: string;
-		accent?: string;
+		accent: string;
 		colors?: BrandColor[];
 		/** ZIP / Google Drive buttons shown centered under the two logos. */
 		downloads?: BrandDownloads;

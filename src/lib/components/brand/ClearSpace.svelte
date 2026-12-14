@@ -34,7 +34,7 @@
 					{isPt ? 'Área de Respiro' : 'Clear Space'}
 				</h2>
 
-				<div class="grid grid-cols-1 gap-8 {clearspace.length > 1 ? 'lg:grid-cols-2' : ''}">
+				<div class="grid grid-cols-1 gap-8 {clearspace.length > 1 ? 'lg:grid-cols-2 lg:items-center' : ''}">
 					{#each clearspace as item (item.id)}
 						<ClearSpaceDiagram {item} {accent} {colors} {background} />
 					{/each}

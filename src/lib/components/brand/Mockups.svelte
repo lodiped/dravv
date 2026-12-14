@@ -7,19 +7,23 @@
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { lang } from '$lib/lang.svelte';
-	import type { BrandMockup } from '$lib/brands/types';
+	import { accentOn, brandTones, rgba, toHex } from '$lib/brands/palette';
+	import type { BrandColor, BrandMockup } from '$lib/brands/types';
 
 	gsap.registerPlugin(ScrollTrigger);
 
 	let {
 		mockups = [],
-		accent = '#10B981'
+		accent,
+		colors = []
 	}: {
 		mockups?: BrandMockup[];
-		accent?: string;
+		accent: string;
+		colors?: BrandColor[];
 	} = $props();
 
 	let isPt = $derived(lang.value !== 'en');
+	let tones = $derived(brandTones(colors, accent));
 	let sectionEl = $state<HTMLElement | null>(null);
 	let trackEl = $state<HTMLElement | null>(null);
 	let activeIndex = $state(0);
@@ -216,7 +220,7 @@
 		{:else}
 			<div
 				bind:this={trackEl}
-				class="flex w-full flex-col gap-10 px-4 md:w-max md:flex-row md:flex-nowrap md:items-center md:gap-0 md:px-0 md:will-change-transform"
+				class="flex w-full flex-col md:w-max md:flex-row md:flex-nowrap md:items-center md:will-change-transform"
 			>
 				{#each mockups as item, idx (item.id)}
 					<button
@@ -269,7 +273,9 @@
 		}}
 		onmouseenter={() => (cursorText.value = isPt ? 'FECHAR' : 'CLOSE')}
 		onmouseleave={() => (cursorText.value = 'DRAVV')}
-		class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-2 backdrop-blur-md sm:p-4 lg:cursor-none"
+		style:background-color={rgba(tones.surface, 0.92)}
+		style:--fg={toHex(tones.ink)}
+		class="fixed inset-0 z-50 flex items-center justify-center p-2 backdrop-blur-md sm:p-4 lg:cursor-none"
 	>
 		<div
 			role="document"
@@ -280,10 +286,10 @@
 			class="relative flex max-h-[96dvh] w-full max-w-7xl flex-col gap-2"
 		>
 			<div
-				class="flex items-center justify-between text-xs tracking-[0.2em] text-white/70 uppercase"
+				class="flex items-center justify-between text-xs tracking-[0.2em] text-(color:--fg)/70 uppercase"
 			>
 				<span>
-					<span style="color: {accent};">{String(selectedIndex + 1).padStart(2, '0')}</span>
+					<span style:color={toHex(accentOn(tones.surface, colors, accent))}>{String(selectedIndex + 1).padStart(2, '0')}</span>
 					<span> / {String(mockups.length).padStart(2, '0')}</span>
 				</span>
 
@@ -291,7 +297,7 @@
 					type="button"
 					aria-label={isPt ? 'Fechar' : 'Close'}
 					onclick={closeModal}
-					class="px-2 py-1 text-xl leading-none text-white/80 transition hover:text-white lg:cursor-none"
+					class="px-2 py-1 text-xl leading-none text-(color:--fg)/80 transition hover:text-(--fg) lg:cursor-none"
 				>
 					×
 				</button>
@@ -310,7 +316,7 @@
 			</div>
 
 			<div
-				class="flex items-center justify-between text-xs tracking-wider text-white/70 uppercase"
+				class="flex items-center justify-between text-xs tracking-wider text-(color:--fg)/70 uppercase"
 			>
 				<span>
 					{selectedMockup.caption
@@ -326,7 +332,7 @@
 							type="button"
 							aria-label={isPt ? 'Anterior' : 'Previous'}
 							onclick={() => stepModal(-1)}
-							class="px-2 py-1 text-white/80 transition hover:text-white lg:cursor-none"
+							class="px-2 py-1 text-(color:--fg)/80 transition hover:text-(--fg) lg:cursor-none"
 						>
 							←
 						</button>
@@ -334,7 +340,7 @@
 							type="button"
 							aria-label={isPt ? 'Próximo' : 'Next'}
 							onclick={() => stepModal(1)}
-							class="px-2 py-1 text-white/80 transition hover:text-white lg:cursor-none"
+							class="px-2 py-1 text-(color:--fg)/80 transition hover:text-(--fg) lg:cursor-none"
 						>
 							→
 						</button>

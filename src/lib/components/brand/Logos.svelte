@@ -2,24 +2,30 @@
 	import { asset } from '$app/paths';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { lang } from '$lib/lang.svelte';
-	import type { BrandLogo } from '$lib/brands/types';
+	import { brandTones, rgba, toHex } from '$lib/brands/palette';
+	import type { BrandColor, BrandLogo } from '$lib/brands/types';
 
 	let {
 		logos,
-		accent = '#10B981'
+		accent,
+		colors = []
 	}: {
 		logos: BrandLogo[];
-		accent?: string;
+		accent: string;
+		colors?: BrandColor[];
 	} = $props();
 
 	let isPt = $derived(lang.value !== 'en');
+	let tones = $derived(brandTones(colors, accent));
 
-	function surfaceClass(surface: BrandLogo['surface']): string {
-		if (surface === 'light') return 'bg-white';
+	/** Card background from the brand: lightest tone for "light", darkest otherwise ("grid" adds a dot grid). */
+	function surfaceStyle(surface: BrandLogo['surface']): string {
+		if (surface === 'light') return `background-color: ${toHex(tones.ink)};`;
+		const base = `background-color: ${toHex(tones.surface)};`;
 		if (surface === 'grid') {
-			return 'bg-neutral-950 bg-[radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1px)] [background-size:16px_16px]';
+			return `${base} background-image: radial-gradient(${rgba(tones.ink, 0.08)} 1px, transparent 1px); background-size: 16px 16px;`;
 		}
-		return 'bg-neutral-950';
+		return base;
 	}
 </script>
 
@@ -27,7 +33,7 @@
 	<div class="grid gap-10 md:grid-cols-2">
 		{#each logos as logo (logo.id)}
 			<article class="flex flex-col">
-				<div class="flex h-72 items-center justify-center p-10 {surfaceClass(logo.surface)}">
+				<div class="flex h-72 items-center justify-center p-10" style={surfaceStyle(logo.surface)}>
 					<img
 						src={asset(logo.src)}
 						alt={isPt ? logo.name.pt : logo.name.en}
@@ -36,7 +42,7 @@
 				</div>
 
 				<div class="flex items-baseline justify-between gap-4 pt-4">
-					<h3 class="text-sm font-medium text-white">
+					<h3 class="text-sm font-medium" style:color={toHex(tones.ink)}>
 						{isPt ? logo.name.pt : logo.name.en}
 					</h3>
 
@@ -48,7 +54,7 @@
 									download
 									onmouseenter={() => (cursorText.value = isPt ? 'BAIXAR' : 'DOWNLOAD')}
 									onmouseleave={() => (cursorText.value = 'DRAVV')}
-									style="color: {accent};"
+									style:color={toHex(tones.accent)}
 									class="text-[11px] font-medium tracking-wider uppercase transition hover:opacity-75 lg:cursor-none"
 								>
 									↓ {file.label}

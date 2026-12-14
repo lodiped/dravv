@@ -13,6 +13,7 @@
 	import BrandFooter from '$lib/components/brand/BrandFooter.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
 	import { refreshScrollTriggersOnResize } from '$lib/scrollRefresh';
+	import { repaintWhenBrandFontsLoad } from '$lib/brandFonts';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { checkLang, lang } from '$lib/lang.svelte';
 	import brand from '$lib/brands/fistel.json';
@@ -110,6 +111,7 @@
 		const stage = stageEl;
 		const svg = svgEl;
 		if (!main || !stage || !svg) return;
+		const stopFontRepaint = repaintWhenBrandFontsLoad(main, brand.typography);
 
 		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		let morphCtx: gsap.Context | null = null;
@@ -272,6 +274,7 @@
 			cancelled = true;
 			morphCtx?.revert();
 			stopScrollRefresh();
+			stopFontRepaint();
 			cursorText.value = 'DRAVV';
 		};
 	});
@@ -279,6 +282,9 @@
 
 <svelte:head>
 	<title>{brand.name}</title>
+	<!-- Preconnect so the CDN font files start downloading sooner on a first visit. -->
+	<link rel="preconnect" href="https://use.typekit.net" crossorigin="anonymous" />
+	<link rel="preconnect" href="https://p.typekit.net" crossorigin="anonymous" />
 	<link rel="stylesheet" href="https://use.typekit.net/wqe2zew.css" />
 </svelte:head>
 
@@ -331,13 +337,13 @@
 	{/if}
 
 	<!-- Colors -->
-	<Colors colors={brand.colors} />
+	<Colors colors={brand.colors} accent={brand.accent} />
 
 	<!-- Applications -->
 	<Applications applications={brand.applications} colors={brand.colors} accent={brand.accent} />
 
 	<!-- Patterns -->
-	<Patterns patterns={brand.patterns} accent={brand.accent} />
+	<Patterns patterns={brand.patterns} accent={brand.accent} colors={brand.colors} />
 
 	<!-- Archetypes -->
 	<Archetypes archetypes={brand.archetypes} accent={brand.accent} colors={brand.colors} />
@@ -352,7 +358,7 @@
 			threshold: 0.15
 		}}
 	>
-		<Typography fonts={brand.typography} accent={brand.accent} />
+		<Typography fonts={brand.typography} accent={brand.accent} colors={brand.colors} />
 	</div>
 
 

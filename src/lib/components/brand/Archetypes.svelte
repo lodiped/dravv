@@ -54,10 +54,13 @@
 	let {
 		archetypes = [],
 		accent,
+		background,
 		colors = []
 	}: {
 		archetypes: BrandArchetypeEntry[];
 		accent: string;
+		/** Page background (hex). Set it on light pages: text and cards flip to read on it. */
+		background?: string;
 		colors?: BrandColor[];
 	} = $props();
 
@@ -132,7 +135,7 @@
 
 	// ── Palette (derived entirely from the brand's colors + accent) ───────────
 
-	let tones = $derived(brandTones(colors, accent));
+	let tones = $derived(brandTones(colors, accent, background));
 	let accentRgb = $derived(tones.accent);
 	let surface = $derived(tones.surface);
 	let ink = $derived(tones.ink);
@@ -146,7 +149,9 @@
 		muted: toHex(muted),
 		line: rgba(ink, 0.16),
 		divider: rgba(ink, 0.1),
-		shadow: rgba(surface, 0.9)
+		shadow: rgba(surface, 0.9),
+		/** Donut highlight (outline, active icons, %): the accent if it reads on the page, else another brand color. */
+		mark: toHex(pickReadable(surface, [accentRgb, ...brandRgbs, ink], 3))
 	});
 
 	// ── Split panels ──────────────────────────────────────────────────────────
@@ -168,9 +173,16 @@
 		};
 	}
 
+	/**
+	 * The smaller card never gets less than 30% of the width (so the split looks at most 70/30),
+	 * otherwise its text gets cramped. The donut and the % labels still show the real numbers.
+	 */
+	const MIN_PANEL_PCT = 30;
+
 	function panelBasis(index: number): number {
 		if (!hasPercentages) return 50;
-		return Math.max(15, Math.min(85, activeSlices[index]?.percentage ?? 50));
+		const pct = activeSlices[index]?.percentage ?? 50;
+		return Math.max(MIN_PANEL_PCT, Math.min(100 - MIN_PANEL_PCT, pct));
 	}
 
 	function setCursor(item: Slice) {
@@ -288,7 +300,7 @@
 								wedge,
 								{
 									morphSVG: { shape: arc.d, shapeIndex: 'auto' },
-									stroke: accent,
+									stroke: palette.mark,
 									strokeWidth: 1.5,
 									duration: 0.9,
 									ease: 'power3.inOut'
@@ -361,7 +373,7 @@
 		<g class="slice-label pointer-events-none select-none">
 			{#if Icon}
 				<g transform="translate({item.lx - 8}, {item.ly - 22})">
-					<Icon size={16} strokeWidth={1.6} color={active ? accent : palette.soft} />
+					<Icon size={16} strokeWidth={1.6} color={active ? palette.mark : palette.soft} />
 				</g>
 			{/if}
 			<text
@@ -369,7 +381,7 @@
 				y={item.ly + 2}
 				text-anchor="middle"
 				dominant-baseline="middle"
-				fill={active ? accent : palette.muted}
+				fill={active ? palette.mark : palette.muted}
 				font-size="8.5"
 				letter-spacing="1.5"
 			>
@@ -392,7 +404,7 @@
 					y={item.ly + 29}
 					text-anchor="middle"
 					dominant-baseline="middle"
-					fill={accent}
+					fill={palette.mark}
 					font-size="10"
 					font-weight="700"
 					class="slice-pct"

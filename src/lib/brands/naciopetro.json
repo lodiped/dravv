@@ -1,0 +1,410 @@
+{
+	"slug": "naciopetro",
+	"name": "Naciopetro",
+	"year": "2026",
+	"tagline": {
+		"pt": "Credibilidade e consistência em cada aplicação",
+		"en": "Credibility and consistency in every application"
+	},
+	"summary": {
+		"pt": "Manual de aplicação da marca Naciopetro: versões horizontal, vertical e símbolo, cores, tipografia e regras de uso.",
+		"en": "Naciopetro brand application guide: horizontal, vertical and symbol versions, colors, typography and usage rules."
+	},
+	"accent": "#FDC41F",
+	"story": {
+		"heading": {
+			"pt": "Sobre este manual",
+			"en": "About this guide"
+		},
+		"text": {
+			"pt": "Nosso objetivo é orientar a aplicação da marca de forma estratégica, valorizando sua identidade e fortalecendo sua presença no mercado com credibilidade e consistência.\n\nEmbora não sejamos responsáveis pela criação da marca, nosso papel é contribuir para que ela seja apresentada de maneira coerente, respeitando sua essência, reforçando seus atributos e construindo uma percepção sólida perante o público.\n\nMais do que aplicar uma identidade visual, queremos garantir que cada ponto de contato transmita confiança, profissionalismo e o valor que a marca merece.\n\nNosso papel é fazer com que a marca seja percebida com a mesma força e credibilidade que ela tem potencial para entregar.",
+			"en": "Our goal is to guide how the brand is applied strategically, valuing its identity and strengthening its market presence with credibility and consistency.\n\nAlthough we did not create the brand, our role is to help it be presented coherently, respecting its essence, reinforcing its attributes and building a solid perception with the public.\n\nMore than applying a visual identity, we want every touchpoint to convey trust, professionalism and the value the brand deserves.\n\nOur role is to make the brand perceived with the same strength and credibility it has the potential to deliver."
+		}
+	},
+	"colors": [
+		{
+			"name": {
+				"pt": "Verde Naciopetro",
+				"en": "Naciopetro Green"
+			},
+			"role": "primary",
+			"value": "#006A3B",
+			"rgb": "0, 106, 59",
+			"pantone": "Pantone 7484 C"
+		},
+		{
+			"name": {
+				"pt": "Amarelo Naciopetro",
+				"en": "Naciopetro Yellow"
+			},
+			"role": "secondary",
+			"value": "#FDC41F",
+			"rgb": "253, 196, 31",
+			"pantone": "Pantone 1235 C"
+		},
+		{
+			"name": {
+				"pt": "Amarelo Claro",
+				"en": "Light Yellow"
+			},
+			"role": "support",
+			"value": "#FFE9A2",
+			"rgb": "255, 233, 162",
+			"pantone": "Pantone 1215 C"
+		},
+		{
+			"name": {
+				"pt": "Branco",
+				"en": "White"
+			},
+			"role": "support",
+			"value": "#FFFFFF",
+			"rgb": "255, 255, 255",
+			"pantone": "Pantone White"
+		}
+	],
+	"typography": [
+		{
+			"name": "Niveau Grotesk",
+			"role": {
+				"pt": "Identidade & Títulos",
+				"en": "Identity & Headings"
+			},
+			"classification": "Grotesca Sans-Serif",
+			"fontFamily": "\"niveau-grotesk\", sans-serif",
+			"weights": [
+				{
+					"label": "Regular",
+					"value": 400
+				},
+				{
+					"label": "Bold",
+					"value": 700
+				}
+			],
+			"sample": {
+				"pt": "Naciopetro · Força e credibilidade.",
+				"en": "Naciopetro · Strength and credibility."
+			}
+		},
+		{
+			"name": "Niveau Grotesk Small Caps",
+			"role": {
+				"pt": "Destaques & Rótulos",
+				"en": "Highlights & Labels"
+			},
+			"classification": "Grotesca Sans-Serif (Versaletes)",
+			"fontFamily": "\"niveau-grotesk-small-caps\", sans-serif",
+			"weights": [
+				{
+					"label": "Regular",
+					"value": 400
+				},
+				{
+					"label": "Bold",
+					"value": 700
+				}
+			],
+			"sample": {
+				"pt": "Naciopetro · Consistência",
+				"en": "Naciopetro · Consistency"
+			}
+		},
+		{
+			"name": "Plus Jakarta Sans",
+			"role": {
+				"pt": "Textos & Apoio",
+				"en": "Body & Support"
+			},
+			"classification": "Geométrica Sans-Serif",
+			"fontFamily": "\"Plus Jakarta Sans\", sans-serif",
+			"weights": [
+				{
+					"label": "ExtraLight",
+					"value": 200
+				},
+				{
+					"label": "Light",
+					"value": 300
+				},
+				{
+					"label": "Regular",
+					"value": 400
+				},
+				{
+					"label": "Medium",
+					"value": 500
+				},
+				{
+					"label": "SemiBold",
+					"value": 600
+				},
+				{
+					"label": "Bold",
+					"value": 700
+				},
+				{
+					"label": "ExtraBold",
+					"value": 800
+				}
+			],
+			"sample": {
+				"pt": "Cada ponto de contato transmite confiança.",
+				"en": "Every touchpoint conveys trust."
+			}
+		}
+	],
+	"logos": [
+		{
+			"id": "naciopetro-primary",
+			"name": {
+				"pt": "Logotipo Vertical",
+				"en": "Vertical Logo"
+			},
+			"src": "/brand/naciopetro/logo.svg",
+			"surface": "light",
+			"downloads": [
+				{
+					"label": "SVG",
+					"href": "/brand/naciopetro/logo.svg"
+				}
+			]
+		}
+	],
+	"applicationVariants": [
+		{
+			"id": "horizontal",
+			"name": {
+				"pt": "Horizontal",
+				"en": "Horizontal"
+			}
+		},
+		{
+			"id": "vertical",
+			"name": {
+				"pt": "Vertical",
+				"en": "Vertical"
+			}
+		},
+		{
+			"id": "symbol",
+			"name": {
+				"pt": "Símbolo",
+				"en": "Symbol"
+			}
+		}
+	],
+	"applications": [
+		{
+			"id": "naciopetro-horizontal-1-white",
+			"variant": "horizontal",
+			"src": "/brand/naciopetro/aplic/Horizontal 1.svg",
+			"png": "/brand/naciopetro/aplic/Horizontal 1@2000x.png",
+			"backgroundColor": "#FFFFFF"
+		},
+		{
+			"id": "naciopetro-horizontal-1",
+			"variant": "horizontal",
+			"src": "/brand/naciopetro/aplic/Horizontal 1.svg",
+			"png": "/brand/naciopetro/aplic/Horizontal 1@2000x.png",
+			"backgroundColor": "#FFE9A2"
+		},
+		{
+			"id": "naciopetro-horizontal-2",
+			"variant": "horizontal",
+			"src": "/brand/naciopetro/aplic/Horizontal 2.svg",
+			"png": "/brand/naciopetro/aplic/Horizontal 2@2000x.png",
+			"backgroundColor": "#006A3B"
+		},
+		{
+			"id": "naciopetro-horizontal-3",
+			"variant": "horizontal",
+			"src": "/brand/naciopetro/aplic/Horizontal 3.svg",
+			"png": "/brand/naciopetro/aplic/Horizontal 3@2000x.png",
+			"backgroundColor": "#FDC41F"
+		},
+		{
+			"id": "naciopetro-vertical-1-white",
+			"variant": "vertical",
+			"src": "/brand/naciopetro/aplic/Vertical 1.svg",
+			"png": "/brand/naciopetro/aplic/Vertical 1@2000x.png",
+			"backgroundColor": "#FFFFFF"
+		},
+		{
+			"id": "naciopetro-vertical-1",
+			"variant": "vertical",
+			"src": "/brand/naciopetro/aplic/Vertical 1.svg",
+			"png": "/brand/naciopetro/aplic/Vertical 1@2000x.png",
+			"backgroundColor": "#FFE9A2"
+		},
+		{
+			"id": "naciopetro-vertical-2",
+			"variant": "vertical",
+			"src": "/brand/naciopetro/aplic/Vertical 2.svg",
+			"png": "/brand/naciopetro/aplic/Vertical 2@2000x.png",
+			"backgroundColor": "#006A3B"
+		},
+		{
+			"id": "naciopetro-vertical-3",
+			"variant": "vertical",
+			"src": "/brand/naciopetro/aplic/Vertical 3.svg",
+			"png": "/brand/naciopetro/aplic/Vertical 3@2000x.png",
+			"backgroundColor": "#FDC41F"
+		},
+		{
+			"id": "naciopetro-symbol-1-white",
+			"variant": "symbol",
+			"src": "/brand/naciopetro/aplic/Marca 1.svg",
+			"png": "/brand/naciopetro/aplic/Marca 1@2000x.png",
+			"backgroundColor": "#FFFFFF"
+		},
+		{
+			"id": "naciopetro-symbol-1",
+			"variant": "symbol",
+			"src": "/brand/naciopetro/aplic/Marca 1.svg",
+			"png": "/brand/naciopetro/aplic/Marca 1@2000x.png",
+			"backgroundColor": "#FFE9A2"
+		},
+		{
+			"id": "naciopetro-symbol-2",
+			"variant": "symbol",
+			"src": "/brand/naciopetro/aplic/Marca 2.svg",
+			"png": "/brand/naciopetro/aplic/Marca 2@2000x.png",
+			"backgroundColor": "#006A3B"
+		},
+		{
+			"id": "naciopetro-symbol-3",
+			"variant": "symbol",
+			"src": "/brand/naciopetro/aplic/Marca 3.svg",
+			"png": "/brand/naciopetro/aplic/Marca 3@2000x.png",
+			"backgroundColor": "#FDC41F"
+		}
+	],
+	"clearspace": [
+		{
+			"id": "naciopetro-horizontal-clearspace",
+			"name": {
+				"pt": "Versão Horizontal",
+				"en": "Horizontal Version"
+			},
+			"src": "/brand/naciopetro/aplic/Horizontal 1.svg",
+			"unit": {
+				"type": "element",
+				"selector": "path[d^=\"M97.13,12.96\"]",
+				"dimension": "height",
+				"label": {
+					"pt": "letra O de NACIOPETRO",
+					"en": "letter O in NACIOPETRO"
+				}
+			}
+		},
+		{
+			"id": "naciopetro-vertical-clearspace",
+			"name": {
+				"pt": "Versão Vertical",
+				"en": "Vertical Version"
+			},
+			"src": "/brand/naciopetro/aplic/Vertical 1.svg",
+			"unit": {
+				"type": "element",
+				"selector": "path[d^=\"M70.27,79.26\"]",
+				"dimension": "height",
+				"label": {
+					"pt": "letra O de NACIOPETRO",
+					"en": "letter O in NACIOPETRO"
+				}
+			}
+		}
+	],
+	"minimumSize": [
+		{
+			"id": "naciopetro-vertical-minimum",
+			"name": {
+				"pt": "Versão Vertical",
+				"en": "Vertical Version"
+			},
+			"src": "/brand/naciopetro/aplic/Vertical 2.svg",
+			"widthMm": 25
+		},
+		{
+			"id": "naciopetro-horizontal-minimum",
+			"name": {
+				"pt": "Versão Horizontal",
+				"en": "Horizontal Version"
+			},
+			"src": "/brand/naciopetro/aplic/Horizontal 2.svg",
+			"widthMm": 40
+		},
+		{
+			"id": "naciopetro-symbol-minimum",
+			"name": {
+				"pt": "Símbolo",
+				"en": "Symbol"
+			},
+			"src": "/brand/naciopetro/aplic/Marca 2.svg",
+			"widthMm": 20
+		}
+	],
+	"misuse": [
+		{
+			"id": "naciopetro-misuse-stretched",
+			"src": "/brand/naciopetro/misuse/stretched.svg",
+			"label": {
+				"pt": "Não distorça as proporções",
+				"en": "Don't stretch or squash"
+			},
+			"description": {
+				"pt": "A marca sempre escala por igual na altura e na largura.",
+				"en": "Always scale the logo evenly in height and width."
+			}
+		},
+		{
+			"id": "naciopetro-misuse-skewed",
+			"src": "/brand/naciopetro/misuse/skewed.svg",
+			"label": {
+				"pt": "Não incline",
+				"en": "Don't slant"
+			},
+			"description": {
+				"pt": "Símbolo e logotipo ficam sempre na vertical, sem inclinação.",
+				"en": "The symbol and wordmark always stand upright, never slanted."
+			}
+		},
+		{
+			"id": "naciopetro-misuse-unordered",
+			"src": "/brand/naciopetro/misuse/unordered.svg",
+			"label": {
+				"pt": "Não reorganize os elementos",
+				"en": "Don't rearrange the elements"
+			},
+			"description": {
+				"pt": "Na versão vertical, o símbolo vem sempre acima do logotipo.",
+				"en": "In the vertical version, the symbol always sits above the wordmark."
+			}
+		},
+		{
+			"id": "naciopetro-misuse-incomplete",
+			"src": "/brand/naciopetro/misuse/incomplete.svg",
+			"label": {
+				"pt": "Não remova elementos",
+				"en": "Don't remove elements"
+			},
+			"description": {
+				"pt": "Os filetes acima e abaixo do logotipo fazem parte da marca.",
+				"en": "The rules above and below the wordmark are part of the logo."
+			}
+		}
+	],
+	"archetypes": [
+		{
+			"id": "ruler",
+			"percentage": 80,
+			"backgroundColor": "#006A3B"
+		},
+		{
+			"id": "hero",
+			"percentage": 20,
+			"backgroundColor": "#FDC41F"
+		}
+	]
+}

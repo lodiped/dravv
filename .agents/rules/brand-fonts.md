@@ -52,6 +52,8 @@ description: Como organizar e isolar fontes locais (.otf/.ttf/.woff2) e via CDN 
   	/>
   </svelte:head>
   ```
+- Adicione `preconnect` para os domínios da CDN antes dos links (Adobe: `use.typekit.net` e `p.typekit.net`; Google: `fonts.googleapis.com` e `fonts.gstatic.com`, com `crossorigin` no gstatic e na Typekit).
+- No `onMount`, chame `repaintWhenBrandFontsLoad(main, brand.typography)` (de `$lib/brandFonts`) e rode o retorno no cleanup. No primeiro acesso (sem cache) as fontes da CDN chegam depois da primeira pintura, e o texto dentro das camadas do GSAP pode ficar na fonte do sistema até recarregar. A função pede todos os pesos logo de início, força o redesenho quando eles chegam e atualiza o ScrollTrigger. Exemplo: Naciopetro.
 - Se a marca misturar fonte local + CDN, você também pode colocar `@import url('https://...');` no topo de `src/routes/<marca>/fonts.css` antes dos `@font-face`.
 
 ---
