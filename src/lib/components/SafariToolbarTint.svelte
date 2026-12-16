@@ -5,7 +5,7 @@
 	after the pin is released.
 
 	These two strips are always on top at both edges and inherit the background of their parent
-	(the brand page's <main>, whose color GSAP animates), so Safari always samples the page color.
+	(the main element of the brand page, whose color GSAP animates), so Safari always samples the page color.
 	Sizes follow the observed sampling rules: full width, at least ~6px tall, within ~4px of the
 	edge. They hang off-screen so only 4px is ever painted, and only on iOS (touch-callout check).
 	Place it as a direct child of the element whose background the bars should follow.

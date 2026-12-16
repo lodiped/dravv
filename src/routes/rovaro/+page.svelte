@@ -14,6 +14,7 @@
 	import Archetypes from '$lib/components/brand/Archetypes.svelte';
 	import Typography from '$lib/components/brand/Typography.svelte';
 	import BrandFooter from '$lib/components/brand/BrandFooter.svelte';
+	import SectionRuler from '$lib/components/brand/SectionRuler.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
 	import { refreshScrollTriggersOnResize } from '$lib/scrollRefresh';
 	import { repaintWhenBrandFontsLoad } from '$lib/brandFonts';
@@ -366,11 +367,12 @@
 	class="relative min-h-dvh w-full overflow-x-clip bg-[#ebebeb] text-white"
 >
 	<SafariToolbarTint />
+	<SectionRuler />
 
 	<!-- Hero + GSAP Scroll-Scrubbed MorphSVG Stage -->
 	<!-- Both Rovaro logos are at most 80vw wide: the manual's clear space is x = A/4 (A = logo
 	     height ≈ 0.477 × width), so each side needs ≥ 0.12 × width; 80vw leaves 0.125. -->
-	<section bind:this={stageEl} class="flex h-dvh w-full flex-col items-center justify-center px-6">
+	<section bind:this={stageEl} data-ruler={isPt ? 'Início' : 'Intro'} class="flex h-dvh w-full flex-col items-center justify-center px-6">
 		<svg
 			bind:this={svgEl}
 			viewBox="0 0 111.04 53.01"
@@ -384,7 +386,7 @@
 	</section>
 
 	<!-- Brand Story -->
-	<section class="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-24 text-[#F0E1C9]">
+	<section data-ruler={isPt ? 'A Marca' : 'The Brand'} class="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-24 text-[#F0E1C9]">
 		<header class="flex flex-col gap-3">
 			<span class="text-[11px] font-medium tracking-[0.22em] text-[#E68044] uppercase">
 				Rovaro Steak &amp; Burger

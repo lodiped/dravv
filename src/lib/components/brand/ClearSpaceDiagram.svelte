@@ -563,13 +563,12 @@
 		<span style:color={palette.fgSoft}>
 			{item.name ? `${formula} · ${sidesNote}` : sidesNote}
 		</span>
+		{#if item.description}
+			<p class="mt-2 max-w-prose text-sm leading-relaxed tracking-normal" style:color={palette.fgSoft}>
+				{isPt ? item.description.pt : item.description.en}
+			</p>
+		{/if}
 	</figcaption>
-
-	{#if item.description}
-		<p class="max-w-prose text-sm leading-relaxed" style:color={palette.fgSoft}>
-			{isPt ? item.description.pt : item.description.en}
-		</p>
-	{/if}
 </figure>
 
 <style>

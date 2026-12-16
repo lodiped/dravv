@@ -536,7 +536,8 @@
 
 {#if applications.length > 0}
 	<div class="overflow-x-clip">
-		<section use:sectionEntrance={'right'} bind:this={sectionEl} class="flex w-full flex-col gap-10 overflow-x-clip py-28 md:py-40">
+		<section
+	data-ruler={isPt ? 'Aplicações' : 'Applications'} use:sectionEntrance={'right'} bind:this={sectionEl} class="flex w-full flex-col gap-10 overflow-x-clip py-28 md:py-40">
 			<div class="aplic-head mx-auto flex w-full max-w-6xl flex-col gap-2 px-6 md:px-12">
 				<h2 class="text-2xl font-semibold tracking-tight sm:text-3xl" style:color={toHex(tones.ink)}>
 					{isPt ? 'Aplicações da Marca' : 'Brand Applications'}

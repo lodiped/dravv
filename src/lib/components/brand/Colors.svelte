@@ -28,9 +28,10 @@
 		return toHex(pickContrast(first, tones.ink, tones.surface));
 	});
 
-	async function copyText(text: string) {
+	/** `clip` is what lands on the clipboard; `text` keys the "copied" state. */
+	async function copyText(text: string, clip = text) {
 		try {
-			await navigator.clipboard.writeText(text);
+			await navigator.clipboard.writeText(clip);
 			copiedValue = text;
 			cursorText.value = isPt ? 'COPIADO!' : 'COPIED!';
 			setTimeout(() => {
@@ -174,6 +175,8 @@
 </script>
 
 <section
+	data-ruler={isPt ? 'Cores' : 'Colors'}
+	data-ruler-target="end"
 	bind:this={colorSectionEl}
 	class="relative flex h-dvh w-full flex-col overflow-hidden bg-transparent sm:flex-row"
 >
@@ -196,11 +199,11 @@
 		<div
 			role="button"
 			tabindex="0"
-			onclick={() => copyText(color.value)}
+			onclick={() => copyText(color.value, color.value.replace(/^#/, ''))}
 			onkeydown={(e) => {
 				if (e.key === 'Enter' || e.key === ' ') {
 					e.preventDefault();
-					copyText(color.value);
+					copyText(color.value, color.value.replace(/^#/, ''));
 				}
 			}}
 			onmouseenter={() => (cursorText.value = isPt ? 'COPIAR' : 'COPY')}

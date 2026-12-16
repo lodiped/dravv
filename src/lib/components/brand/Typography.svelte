@@ -78,6 +78,7 @@
 </script>
 
 <section
+	data-ruler={isPt ? 'Tipografia' : 'Typography'}
 	style={vars}
 	class="mx-auto flex min-h-[80dvh] w-full max-w-5xl flex-col justify-center gap-30 sm:gap-36"
 >

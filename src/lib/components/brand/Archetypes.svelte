@@ -417,6 +417,8 @@
 {/snippet}
 
 <section
+	data-ruler={isPt ? 'Arquétipos' : 'Archetypes'}
+	data-ruler-target="end"
 	bind:this={sectionEl}
 	class="relative flex h-dvh w-full items-center justify-center overflow-hidden bg-transparent px-2 sm:px-10"
 >

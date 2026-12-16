@@ -202,6 +202,7 @@
 {#if items.length > 0}
 	<div class="overflow-x-clip">
 		<section
+	data-ruler={isPt ? 'Usos Incorretos' : 'Misuse'}
 			use:sectionEntrance={'left'}
 			bind:this={sectionEl}
 			class="w-full py-28 md:py-40"

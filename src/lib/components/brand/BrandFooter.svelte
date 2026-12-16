@@ -6,6 +6,7 @@
 	import { cursorText } from '$lib/cursor.svelte';
 	import { lang } from '$lib/lang.svelte';
 	import Downloads from './Downloads.svelte';
+	import { FOOTER_REVEAL, revealSectionRuler } from '$lib/sectionRuler.svelte';
 	import type { BrandColor, BrandDownloads } from '$lib/brands/types';
 
 	let {
@@ -46,8 +47,8 @@
 	<div
 		use:animateOnScroll={{
 			visibleClass: '!opacity-100 !blur-none !scale-100',
-			once: true,
-			threshold: 0.75
+			...FOOTER_REVEAL,
+			onEnter: revealSectionRuler
 		}}
 		class="flex scale-95 flex-col items-center gap-14 opacity-0 blur-md transition-all duration-1500 ease-out sm:gap-16"
 	>

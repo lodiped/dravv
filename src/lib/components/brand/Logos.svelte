@@ -29,7 +29,8 @@
 	}
 </script>
 
-<section class="flex min-h-[80dvh] flex-col justify-center">
+<section
+	data-ruler="Logos" class="flex min-h-[80dvh] flex-col justify-center">
 	<div class="grid gap-10 md:grid-cols-2">
 		{#each logos as logo (logo.id)}
 			<article class="flex flex-col">

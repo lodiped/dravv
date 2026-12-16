@@ -7,6 +7,8 @@
 	import Footer from '$lib/components/Footer.svelte';
 	import Logos from '$lib/components/brand/Logos.svelte';
 	import Typography from '$lib/components/brand/Typography.svelte';
+	import SectionRuler from '$lib/components/brand/SectionRuler.svelte';
+	import { FOOTER_REVEAL, revealSectionRuler } from '$lib/sectionRuler.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
 	import { cursorText } from '$lib/cursor.svelte';
 	import { checkLang, lang } from '$lib/lang.svelte';
@@ -132,6 +134,7 @@
 	<div class="relative z-1 mx-auto flex max-w-5xl flex-col gap-24">
 		<!-- Hero -->
 		<header
+			data-ruler={isPt ? 'Início' : 'Intro'}
 			class="scroll-hidden flex min-h-[85dvh] flex-col justify-center gap-5"
 			use:animateOnScroll={{ visibleClass: 'is-visible', once: true, rootMargin: '0px' }}
 		>
@@ -165,7 +168,7 @@
 		</div>
 
 		<!-- Colors — GSAP controlled, bar rise animation -->
-		<section bind:this={colorSectionEl} class="flex min-h-[80dvh] flex-col justify-center">
+		<section bind:this={colorSectionEl} data-ruler={isPt ? 'Cores' : 'Colors'} class="flex min-h-[80dvh] flex-col justify-center">
 			<div class="flex w-full flex-col sm:flex-row">
 				{#each brand.colors as color (color.value + color.role)}
 					{@const light = isLightHex(color.value)}
@@ -219,6 +222,7 @@
 
 		<!-- Cursor demo -->
 		<section
+			data-ruler="Cursor"
 			class="scroll-hidden flex min-h-[70dvh] flex-col justify-center"
 			use:animateOnScroll={{
 				visibleClass: 'is-visible',
@@ -248,6 +252,11 @@
 			</div>
 		</section>
 	</div>
+	<!-- This page has no BrandFooter (its site footer is fixed and doesn't animate): this marker
+	     after the last section reveals the ruler, with the footer's settings. -->
+	<div aria-hidden="true" class="h-px" use:animateOnScroll={{ ...FOOTER_REVEAL, onEnter: revealSectionRuler }}></div>
+
+	<SectionRuler />
 </main>
 
 <Footer />

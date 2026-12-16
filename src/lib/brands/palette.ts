@@ -143,6 +143,13 @@ export function accentOn(bg: RGB, colors: BrandColor[], accent: string, min = 2.
  */
 export const STATUS_COLORS = { ok: '#22C55E', error: '#EF4444' } as const;
 
+/**
+ * Paint color for inverted UI (`mix-blend-mode: difference`): white minus whatever sits below,
+ * so it reads on any background (photo, brand color, light or dark page). It must be pure white
+ * for the inversion to be exact, which is why it is not a brand color.
+ */
+export const INVERT_INK = '#FFFFFF';
+
 /** Whichever of `a` / `b` contrasts more with `bg`. */
 export function pickContrast(bg: RGB, a: RGB, b: RGB): RGB {
 	const bgLum = luminance(bg);

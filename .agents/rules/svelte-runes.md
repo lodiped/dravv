@@ -29,7 +29,9 @@ Components in `src/lib/components/brand/` must take every color from props (`acc
 - Derive the palette with `$derived` using the helpers in `$lib/brands/palette.ts`: `brandTones(colors, accent)` gives `surface` (darkest), `ink` (lightest), `muted` and `accent`, falling back to tints of `accent` when the brand has no suitable color. Don't copy `parseHex` / luminance helpers into components.
 - Pick foreground colors by contrast against the background they sit on (`pickContrast`).
 - Apply dynamic colors with `style:color={...}` / `style:background-color={...}` or SVG `fill` / `stroke` attributes.
-- The one exception is status feedback (success check, error X): use `STATUS_COLORS.ok` / `STATUS_COLORS.error` from `palette.ts`, never a new hex.
+- Exceptions, both from `palette.ts`, never a new hex:
+  - Status feedback (success check, error X): `STATUS_COLORS.ok` / `STATUS_COLORS.error`.
+  - Inverted UI that must read on any background (the section ruler): `INVERT_INK` with `mix-blend-mode: difference`.
 
 ## Brand components and pages: only the brand's fonts
 

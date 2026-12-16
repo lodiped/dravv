@@ -25,6 +25,7 @@
 {#if clearspace.length > 0}
 	<div class="overflow-x-clip">
 		<section
+	data-ruler={isPt ? 'Área de Respiro' : 'Clear Space'}
 			use:sectionEntrance={'left'}
 			class="w-full py-28 md:py-40"
 			style:background-color={theme.bg}

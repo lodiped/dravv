@@ -108,6 +108,7 @@
 {#if items.length > 0}
 	<div class="overflow-x-clip">
 		<section
+	data-ruler={isPt ? 'Redução Mínima' : 'Minimum Size'}
 			use:sectionEntrance={'right'}
 			class="w-full py-28 md:py-40"
 			style:background-color={theme.bg}
@@ -161,13 +162,12 @@
 								{isPt ? 'Largura mínima' : 'Minimum width'}: {fmt(item.widthMm)} mm{#if item.widthPx}
 									{' '}· {fmt(item.widthPx)} px {isPt ? 'em telas' : 'on screens'}{/if}
 							</span>
+							{#if item.description}
+								<p class="mt-2 max-w-prose text-sm leading-relaxed tracking-normal" style:color={c.soft}>
+									{isPt ? item.description.pt : item.description.en}
+								</p>
+							{/if}
 						</figcaption>
-
-						{#if item.description}
-							<p class="max-w-prose text-sm leading-relaxed" style:color={c.soft}>
-								{isPt ? item.description.pt : item.description.en}
-							</p>
-						{/if}
 					</figure>
 				{/each}
 

@@ -13,6 +13,7 @@
 	import Archetypes from '$lib/components/brand/Archetypes.svelte';
 	import Typography from '$lib/components/brand/Typography.svelte';
 	import BrandFooter from '$lib/components/brand/BrandFooter.svelte';
+	import SectionRuler from '$lib/components/brand/SectionRuler.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
 	import { refreshScrollTriggersOnResize } from '$lib/scrollRefresh';
 	import { repaintWhenBrandFontsLoad } from '$lib/brandFonts';
@@ -312,9 +313,10 @@
 	class="relative min-h-dvh w-full overflow-x-clip bg-[#ebebeb]"
 >
 	<SafariToolbarTint />
+	<SectionRuler />
 
 	<!-- Hero + GSAP Scroll-Scrubbed MorphSVG Stage -->
-	<section bind:this={stageEl} class="flex h-dvh w-full flex-col items-center justify-center px-6">
+	<section bind:this={stageEl} data-ruler={isPt ? 'Início' : 'Intro'} class="flex h-dvh w-full flex-col items-center justify-center px-6">
 		<svg
 			bind:this={svgEl}
 			viewBox="0 0 164.57 108.13"
@@ -329,7 +331,11 @@
 
 	<!-- Brand Story -->
 	{#if brand.story}
-		<section class="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-24" style:color={NACIO_INK}>
+		<section
+			data-ruler={isPt ? 'A Marca' : 'The Brand'}
+			class="mx-auto flex max-w-3xl flex-col gap-10 px-6 py-24"
+			style:color={NACIO_INK}
+		>
 			<header class="flex flex-col gap-3">
 				<span class="text-[11px] font-medium tracking-[0.22em] uppercase opacity-60">
 					{brand.name}

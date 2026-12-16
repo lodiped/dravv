@@ -183,6 +183,7 @@
 
 {#if mockups.length > 0}
 	<section
+	data-ruler="Mockups"
 		bind:this={sectionEl}
 		class="@container relative flex w-full flex-col justify-center overflow-clip {reducedMotion ||
 		mockups.length <= 1

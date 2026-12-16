@@ -114,6 +114,7 @@
 
 {#if patterns.length > 0}
 	<section
+	data-ruler={isPt ? 'Padrões' : 'Patterns'}
 		bind:this={sectionEl}
 		class="relative flex h-dvh w-full flex-col overflow-hidden bg-transparent sm:flex-row"
 	>

@@ -8,14 +8,17 @@
 	import Colors from '$lib/components/brand/Colors.svelte';
 	import Typography from '$lib/components/brand/Typography.svelte';
 	import BrandFooter from '$lib/components/brand/BrandFooter.svelte';
+	import SectionRuler from '$lib/components/brand/SectionRuler.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
 	import { refreshScrollTriggersOnResize } from '$lib/scrollRefresh';
 	import { cursorText } from '$lib/cursor.svelte';
-	import { checkLang } from '$lib/lang.svelte';
+	import { checkLang, lang } from '$lib/lang.svelte';
 	import brand from '$lib/brands/astral.json';
 	import dravvLogoRaw from '$lib/assets/dravvlogo.svg?raw';
 
 	gsap.registerPlugin(MorphSVGPlugin, ScrollTrigger);
+
+	let isPt = $derived(lang.value !== 'en');
 
 	let mainEl = $state<HTMLElement | null>(null);
 	let stageEl = $state<HTMLElement | null>(null);
@@ -283,9 +286,10 @@
 	class="relative min-h-dvh w-full overflow-x-clip bg-[#ebebeb] text-white"
 >
 	<SafariToolbarTint />
+	<SectionRuler />
 
 	<!-- Hero + GSAP Scroll-Scrubbed MorphSVG Stage -->
-	<section bind:this={stageEl} class="flex h-dvh w-full flex-col items-center justify-center px-6">
+	<section bind:this={stageEl} data-ruler={isPt ? 'Início' : 'Intro'} class="flex h-dvh w-full flex-col items-center justify-center px-6">
 		<svg
 			bind:this={svgEl}
 			viewBox="0 0 233.39 298.73"
