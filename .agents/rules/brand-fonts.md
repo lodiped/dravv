@@ -45,7 +45,7 @@ description: Como organizar e isolar fontes locais (.otf/.ttf/.woff2) e via CDN 
 - Coloque o `<link>` diretamente no `<svelte:head>` do `+page.svelte` daquela marca:
   ```svelte
   <svelte:head>
-  	<title>{brand.name}</title>
+  	<!-- O <title> fica no <SeoMeta />, fora deste bloco (veja a skill new-brand). -->
   	<link
   		rel="stylesheet"
   		href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700&display=swap"
