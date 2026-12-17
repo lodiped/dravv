@@ -5,6 +5,7 @@
 	import Sapo from '$lib/assets/sapo.png';
 	import Header from '$lib/components/Header.svelte';
 	import Footer from '$lib/components/Footer.svelte';
+	import SeoMeta from '$lib/components/SeoMeta.svelte';
 
 	let catchText = $derived(lang.value === 'pt' ? 'Campanhas' : 'Campaigns');
 	onMount(() => {
@@ -12,9 +13,12 @@
 	});
 </script>
 
-<svelte:head>
-	<title>Estúdio DRAVV</title>
-</svelte:head>
+<SeoMeta
+	title="Estúdio DRAVV"
+	description="Estúdio DRAVV: Branding, Campanhas & Web Design."
+	path="/"
+	image="home"
+/>
 
 <Header />
 

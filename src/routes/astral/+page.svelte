@@ -9,6 +9,7 @@
 	import Typography from '$lib/components/brand/Typography.svelte';
 	import BrandFooter from '$lib/components/brand/BrandFooter.svelte';
 	import SectionRuler from '$lib/components/brand/SectionRuler.svelte';
+	import SeoMeta from '$lib/components/SeoMeta.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
 	import { refreshScrollTriggersOnResize } from '$lib/scrollRefresh';
 	import { cursorText } from '$lib/cursor.svelte';
@@ -276,9 +277,12 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{brand.name}</title>
-</svelte:head>
+<SeoMeta
+	title={`${brand.name} · Manual de Marca`}
+	description={`Manual de marca de ${brand.name} por Estúdio DRAVV. ${brand.tagline.pt}.`}
+	path="/astral"
+	image="astral"
+/>
 
 <main
 	bind:this={mainEl}

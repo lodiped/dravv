@@ -6,6 +6,7 @@
 	import { cursorText } from '$lib/cursor.svelte';
 	import { checkLang, lang } from '$lib/lang.svelte';
 	import { brands } from '$lib/brands';
+	import SeoMeta from '$lib/components/SeoMeta.svelte';
 
 	let isPt = $derived(lang.value !== 'en');
 
@@ -15,9 +16,12 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{isPt ? 'Manuais de Marca · Estúdio DRAVV' : 'Brand Guidelines · Estúdio DRAVV'}</title>
-</svelte:head>
+<SeoMeta
+	title={isPt ? 'Manuais de Marca · Estúdio DRAVV' : 'Brand Guidelines · Estúdio DRAVV'}
+	description="Manuais de marca criados pelo Estúdio DRAVV."
+	path="/brand"
+	image="home"
+/>
 
 <Header />
 

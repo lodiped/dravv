@@ -8,6 +8,7 @@
 	import Logos from '$lib/components/brand/Logos.svelte';
 	import Typography from '$lib/components/brand/Typography.svelte';
 	import SectionRuler from '$lib/components/brand/SectionRuler.svelte';
+	import SeoMeta from '$lib/components/SeoMeta.svelte';
 	import { FOOTER_REVEAL, revealSectionRuler } from '$lib/sectionRuler.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
 	import { cursorText } from '$lib/cursor.svelte';
@@ -106,9 +107,12 @@
 	});
 </script>
 
-<svelte:head>
-	<title>{brand.name}</title>
-</svelte:head>
+<SeoMeta
+	title={`${brand.name} · Manual de Marca`}
+	description={`Manual de marca do ${brand.name}. ${brand.tagline.pt}.`}
+	path="/dravv"
+	image="dravv"
+/>
 
 <Header />
 

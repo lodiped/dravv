@@ -14,6 +14,7 @@
 	import Typography from '$lib/components/brand/Typography.svelte';
 	import BrandFooter from '$lib/components/brand/BrandFooter.svelte';
 	import SectionRuler from '$lib/components/brand/SectionRuler.svelte';
+	import SeoMeta from '$lib/components/SeoMeta.svelte';
 	import { animateOnScroll } from '$lib/animate.svelte';
 	import { refreshScrollTriggersOnResize } from '$lib/scrollRefresh';
 	import { repaintWhenBrandFontsLoad } from '$lib/brandFonts';
@@ -292,8 +293,14 @@
 	});
 </script>
 
+<SeoMeta
+	title={`${brand.name} · Manual de Marca`}
+	description={`Manual de marca de ${brand.name} por Estúdio DRAVV. ${brand.tagline.pt}.`}
+	path="/naciopetro"
+	image="naciopetro"
+/>
+
 <svelte:head>
-	<title>{brand.name}</title>
 	<!-- Niveau Grotesk (Adobe Fonts) + Plus Jakarta Sans (Google Fonts). Preconnect so the font
 	     files start downloading sooner on a first visit. -->
 	<link rel="preconnect" href="https://use.typekit.net" crossorigin="anonymous" />
